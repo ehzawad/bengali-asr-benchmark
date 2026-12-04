@@ -1,0 +1,18 @@
+{
+ "SayedShaun/bengali-whisper-medium": "5a602253bb554e7508cb1a723888c8505d2e5b2f",
+ "SayedShaun/bangla-wave2vec2-unigram": "abfa2b6370535959304e6e1506b1a6e08e603409",
+ "hishab/titu_stt_bn_conformer_large": "42041012a7cdb9df071eac4cef33b8a6182eb687",
+ "ehzawad/stt_bn_fastconformer_ctc": "6b0d1aa869560bb22ef35d9e2c589d682daa87d4",
+ "ehzawad/Voxtral-Mini-3B-2507-bn-BD": "d1c7aeb0cd18f8a7a057bf756df5ee2ccb7aebcd",
+ "ehzawad/fastconformer-hybrid-rnnt-ctc-large-bn-BD": "6b9c403439748fd37adfd8647aba26629b9e6373",
+ "ehzawad/canary-1b-v2-bn-BD": "dc77fd224b75121fb95762e2642d5ff19c396316",
+ "ehzawad/whisper-large-v3-turbo-bn-BD": "7cf08bb96ac590e2cb5b7425d52b1021fbf65589",
+ "ehzawad/Qwen3-ASR-1.7B-bn-BD": "9a6458ec4842764cfeb8c0457f6cab0be7606e1f",
+ "ehzawad/whistle-bn-BD": "7fdb8ebd7a1621436bfc28284645da24a3c633d2",
+ "ehzawad/granite-speech-5.0-2b-bn-BD": "435cff6a47e52b446497c4d10f1a5bd2f874b17e",
+ "ehzawad/Rumble-2-Flash-bn-BD": "27e8a272548fb8a9f255c87ef08f2a1c5f3d25ea",
+ "ehzawad/Rumble-2-Flash-bn": "afa77623206e37e1c1d51b0caa145b7b92ea32fd",
+ "Prahaladha/hima-asr": "7f7fd3034a7fed7fdd1c752e3d83251ce0a7dd7b",
+ "bodhan-ai/indic-transcribe-core": "e083ab7dfeeddcb5c0b4a2d7df53f53e7b0f1537",
+ "_note": "fastconformer_ctc decoded from stt_bn_fastconformer_ctc_v2.nemo at the revision above (LFS sha256 bea300ce4f1f1df1fa4707562ddaa7c64db6f01121ef3d64a6333635f3626572)"
+}
