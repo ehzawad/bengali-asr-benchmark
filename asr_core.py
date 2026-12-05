@@ -1,10 +1,10 @@
-"""Audio handling shared by the web demo (app.py) and the benchmark endpoint
-(bench_server.py).
+"""Audio handling shared by every benchmark runner (bench_run.py, bench_run_set.py)
+and the benchmark endpoint (bench_server.py).
 
 It lives in its own module so that every model measured in the benchmark goes
-through byte-identical preprocessing. If the demo and the benchmark each carried
-their own copy, a divergence between them would show up as a model quality
-difference, which is exactly the confound a benchmark exists to avoid.
+through byte-identical preprocessing. If each runner carried its own copy, a
+divergence between them would show up as a model quality difference, which is
+exactly the confound a benchmark exists to avoid.
 
 Nothing here loads or holds a model: `decode` takes one as an argument, so a
 caller can serve any .nemo checkpoint through the same path.

@@ -458,304 +458,6 @@
   }
  },
  "models": {
-  "fastconformer_ctc": {
-   "vaani_test": {
-    "status": "complete",
-    "ms_per_clip_mean": 81.04,
-    "failures": 0,
-    "missing_in_store": 0,
-    "empty_hyps": 0,
-    "n": 1000,
-    "wer": 0.24668,
-    "cer": 0.07637,
-    "wer_ci_utterance": [
-     0.23463,
-     0.25855
-    ],
-    "wer_ci_reference_clustered": [
-     0.2348,
-     0.25868
-    ],
-    "ref_words": 10082,
-    "errors": 2487
-   },
-   "spring_r1_test": {
-    "status": "complete",
-    "ms_per_clip_mean": 85.36,
-    "failures": 0,
-    "missing_in_store": 0,
-    "empty_hyps": 0,
-    "n": 1000,
-    "wer": 0.39227,
-    "cer": 0.22682,
-    "wer_ci_utterance": [
-     0.38016,
-     0.40475
-    ],
-    "wer_ci_reference_clustered": [
-     0.38016,
-     0.40475
-    ],
-    "ref_words": 19706,
-    "errors": 7730,
-    "no_latin_ref": {
-     "n": 499,
-     "wer": 0.35377,
-     "cer": 0.15264,
-     "wer_ci_utterance": [
-      0.33312,
-      0.37455
-     ],
-     "wer_ci_reference_clustered": [
-      0.33312,
-      0.37455
-     ],
-     "ref_words": 7974,
-     "errors": 2821
-    },
-    "latin_ref": {
-     "n": 501,
-     "wer": 0.41843,
-     "cer": 0.27824,
-     "wer_ci_utterance": [
-      0.40391,
-      0.43333
-     ],
-     "wer_ci_reference_clustered": [
-      0.40391,
-      0.43333
-     ],
-     "ref_words": 11732,
-     "errors": 4909
-    },
-    "hyps_with_latin": 0
-   },
-   "spring_r2_test": {
-    "status": "complete",
-    "ms_per_clip_mean": 85.61,
-    "failures": 0,
-    "missing_in_store": 0,
-    "empty_hyps": 2,
-    "n": 1000,
-    "wer": 0.38417,
-    "cer": 0.21337,
-    "wer_ci_utterance": [
-     0.37204,
-     0.39689
-    ],
-    "wer_ci_reference_clustered": [
-     0.37204,
-     0.39689
-    ],
-    "ref_words": 20353,
-    "errors": 7819,
-    "no_latin_ref": {
-     "n": 542,
-     "wer": 0.35144,
-     "cer": 0.1565,
-     "wer_ci_utterance": [
-      0.33157,
-      0.3717
-     ],
-     "wer_ci_reference_clustered": [
-      0.33157,
-      0.3717
-     ],
-     "ref_words": 9225,
-     "errors": 3242
-    },
-    "latin_ref": {
-     "n": 458,
-     "wer": 0.4113,
-     "cer": 0.26123,
-     "wer_ci_utterance": [
-      0.39642,
-      0.42701
-     ],
-     "wer_ci_reference_clustered": [
-      0.39642,
-      0.42701
-     ],
-     "ref_words": 11128,
-     "errors": 4577
-    },
-    "hyps_with_latin": 0
-   },
-   "kathbath_test_known": {
-    "status": "complete",
-    "ms_per_clip_mean": 81.46,
-    "failures": 0,
-    "missing_in_store": 0,
-    "empty_hyps": 0,
-    "n": 1000,
-    "wer": 0.13384,
-    "cer": 0.0288,
-    "wer_ci_utterance": [
-     0.12598,
-     0.14176
-    ],
-    "wer_ci_reference_clustered": [
-     0.12598,
-     0.14176
-    ],
-    "ref_words": 10789,
-    "errors": 1444
-   },
-   "kathbath_test_unknown": {
-    "status": "complete",
-    "ms_per_clip_mean": 82.06,
-    "failures": 0,
-    "missing_in_store": 0,
-    "empty_hyps": 0,
-    "n": 1000,
-    "wer": 0.13433,
-    "cer": 0.02936,
-    "wer_ci_utterance": [
-     0.12564,
-     0.14287
-    ],
-    "wer_ci_reference_clustered": [
-     0.12564,
-     0.14287
-    ],
-    "ref_words": 10869,
-    "errors": 1460
-   },
-   "indicvoices_conv": {
-    "status": "complete",
-    "ms_per_clip_mean": 82.47,
-    "failures": 0,
-    "missing_in_store": 0,
-    "empty_hyps": 0,
-    "n": 1000,
-    "wer": 0.1261,
-    "cer": 0.04087,
-    "wer_ci_utterance": [
-     0.11797,
-     0.13466
-    ],
-    "wer_ci_reference_clustered": [
-     0.11647,
-     0.13654
-    ],
-    "ref_words": 12918,
-    "errors": 1629
-   },
-   "subakko_test": {
-    "status": "complete",
-    "ms_per_clip_mean": 84.36,
-    "failures": 0,
-    "missing_in_store": 0,
-    "empty_hyps": 1,
-    "n": 1000,
-    "wer": 0.14326,
-    "cer": 0.0443,
-    "wer_ci_utterance": [
-     0.13403,
-     0.1532
-    ],
-    "wer_ci_reference_clustered": [
-     0.13397,
-     0.15318
-    ],
-    "ref_words": 21576,
-    "errors": 3091,
-    "digit_refs": 288,
-    "hyps_with_digits": 282,
-    "no_digit_ref": {
-     "n": 712,
-     "wer": 0.13673,
-     "cer": 0.04046,
-     "wer_ci_utterance": [
-      0.12557,
-      0.14817
-     ],
-     "wer_ci_reference_clustered": [
-      0.12546,
-      0.14838
-     ],
-     "ref_words": 15469,
-     "errors": 2115
-    }
-   },
-   "banspeech": {
-    "status": "complete",
-    "ms_per_clip_mean": 77.45,
-    "failures": 0,
-    "missing_in_store": 0,
-    "empty_hyps": 0,
-    "n": 1000,
-    "wer": 0.27841,
-    "cer": 0.1042,
-    "wer_ci_utterance": [
-     0.26214,
-     0.29538
-    ],
-    "wer_ci_reference_clustered": [
-     0.26215,
-     0.29478
-    ],
-    "ref_words": 7805,
-    "errors": 2173,
-    "digit_refs": 72,
-    "hyps_with_digits": 17,
-    "no_digit_ref": {
-     "n": 928,
-     "wer": 0.26665,
-     "cer": 0.09347,
-     "wer_ci_utterance": [
-      0.24996,
-      0.28349
-     ],
-     "wer_ci_reference_clustered": [
-      0.25059,
-      0.28346
-     ],
-     "ref_words": 6923,
-     "errors": 1846
-    }
-   },
-   "cv17_bn_test": {
-    "status": "complete",
-    "ms_per_clip_mean": 79.59,
-    "failures": 0,
-    "missing_in_store": 0,
-    "empty_hyps": 0,
-    "n": 1000,
-    "wer": 0.12137,
-    "cer": 0.02955,
-    "wer_ci_utterance": [
-     0.11237,
-     0.13043
-    ],
-    "wer_ci_reference_clustered": [
-     0.11237,
-     0.13043
-    ],
-    "ref_words": 9187,
-    "errors": 1115
-   },
-   "ben10_valid": {
-    "status": "complete",
-    "ms_per_clip_mean": 87.18,
-    "failures": 0,
-    "missing_in_store": 0,
-    "empty_hyps": 24,
-    "n": 1000,
-    "wer": 0.76919,
-    "cer": 0.46502,
-    "wer_ci_utterance": [
-     0.75787,
-     0.78025
-    ],
-    "wer_ci_reference_clustered": [
-     0.75787,
-     0.78025
-    ],
-    "ref_words": 40562,
-    "errors": 31200
-   }
-  },
   "hishab_conformer_large": {
    "vaani_test": {
     "status": "complete",
@@ -6335,18 +6037,6 @@
  },
  "paired": {
   "vaani_test": {
-   "voxtral_mini_bn_vs_fastconformer_ctc": {
-    "wer_delta_pp": -2.5888,
-    "wer_ci95_pp": [
-     -3.2447,
-     -1.9461
-    ],
-    "cer_delta_pp": -1.1625,
-    "cer_ci95_pp": [
-     -1.4421,
-     -0.884
-    ]
-   },
    "voxtral_mini_bn_vs_hishab_conformer_large": {
     "wer_delta_pp": -11.0196,
     "wer_ci95_pp": [
@@ -6541,18 +6231,6 @@
    }
   },
   "spring_r1_test": {
-   "voxtral_mini_bn_vs_fastconformer_ctc": {
-    "wer_delta_pp": -2.3546,
-    "wer_ci95_pp": [
-     -2.9605,
-     -1.7554
-    ],
-    "cer_delta_pp": -0.8885,
-    "cer_ci95_pp": [
-     -1.187,
-     -0.576
-    ]
-   },
    "voxtral_mini_bn_vs_hishab_conformer_large": {
     "wer_delta_pp": -5.5922,
     "wer_ci95_pp": [
@@ -6747,18 +6425,6 @@
    }
   },
   "spring_r2_test": {
-   "voxtral_mini_bn_vs_fastconformer_ctc": {
-    "wer_delta_pp": 1.5919,
-    "wer_ci95_pp": [
-     -1.5293,
-     5.7081
-    ],
-    "cer_delta_pp": 2.2756,
-    "cer_ci95_pp": [
-     -0.5467,
-     5.951
-    ]
-   },
    "voxtral_mini_bn_vs_hishab_conformer_large": {
     "wer_delta_pp": -2.2405,
     "wer_ci95_pp": [
@@ -6953,18 +6619,6 @@
    }
   },
   "kathbath_test_known": {
-   "voxtral_mini_bn_vs_fastconformer_ctc": {
-    "wer_delta_pp": -2.6138,
-    "wer_ci95_pp": [
-     -3.2067,
-     -2.0166
-    ],
-    "cer_delta_pp": -0.6318,
-    "cer_ci95_pp": [
-     -0.8014,
-     -0.4635
-    ]
-   },
    "voxtral_mini_bn_vs_hishab_conformer_large": {
     "wer_delta_pp": 1.4366,
     "wer_ci95_pp": [
@@ -7159,18 +6813,6 @@
    }
   },
   "kathbath_test_unknown": {
-   "voxtral_mini_bn_vs_fastconformer_ctc": {
-    "wer_delta_pp": -2.6129,
-    "wer_ci95_pp": [
-     -3.1956,
-     -2.0281
-    ],
-    "cer_delta_pp": -0.8496,
-    "cer_ci95_pp": [
-     -1.0343,
-     -0.6748
-    ]
-   },
    "voxtral_mini_bn_vs_hishab_conformer_large": {
     "wer_delta_pp": 2.0333,
     "wer_ci95_pp": [
@@ -7365,18 +7007,6 @@
    }
   },
   "indicvoices_conv": {
-   "voxtral_mini_bn_vs_fastconformer_ctc": {
-    "wer_delta_pp": 0.7896,
-    "wer_ci95_pp": [
-     -0.0371,
-     1.5591
-    ],
-    "cer_delta_pp": 0.5718,
-    "cer_ci95_pp": [
-     0.1125,
-     0.9544
-    ]
-   },
    "voxtral_mini_bn_vs_hishab_conformer_large": {
     "wer_delta_pp": -16.2796,
     "wer_ci95_pp": [
@@ -7571,18 +7201,6 @@
    }
   },
   "subakko_test": {
-   "voxtral_mini_bn_vs_fastconformer_ctc": {
-    "wer_delta_pp": -2.6696,
-    "wer_ci95_pp": [
-     -3.7825,
-     -1.5613
-    ],
-    "cer_delta_pp": 1.0871,
-    "cer_ci95_pp": [
-     0.333,
-     1.8298
-    ]
-   },
    "voxtral_mini_bn_vs_hishab_conformer_large": {
     "wer_delta_pp": -1.9883,
     "wer_ci95_pp": [
@@ -7777,18 +7395,6 @@
    }
   },
   "banspeech": {
-   "voxtral_mini_bn_vs_fastconformer_ctc": {
-    "wer_delta_pp": -7.1236,
-    "wer_ci95_pp": [
-     -8.2966,
-     -5.9713
-    ],
-    "cer_delta_pp": -2.728,
-    "cer_ci95_pp": [
-     -3.2919,
-     -2.1775
-    ]
-   },
    "voxtral_mini_bn_vs_hishab_conformer_large": {
     "wer_delta_pp": -6.3549,
     "wer_ci95_pp": [
@@ -7983,18 +7589,6 @@
    }
   },
   "cv17_bn_test": {
-   "voxtral_mini_bn_vs_fastconformer_ctc": {
-    "wer_delta_pp": -1.8178,
-    "wer_ci95_pp": [
-     -2.4716,
-     -1.1455
-    ],
-    "cer_delta_pp": -0.2839,
-    "cer_ci95_pp": [
-     -0.5162,
-     -0.0436
-    ]
-   },
    "voxtral_mini_bn_vs_hishab_conformer_large": {
     "wer_delta_pp": 2.9716,
     "wer_ci95_pp": [
@@ -8189,18 +7783,6 @@
    }
   },
   "ben10_valid": {
-   "voxtral_mini_bn_vs_fastconformer_ctc": {
-    "wer_delta_pp": -6.9449,
-    "wer_ci95_pp": [
-     -11.1868,
-     -2.0095
-    ],
-    "cer_delta_pp": -8.093,
-    "cer_ci95_pp": [
-     -11.0378,
-     -4.6796
-    ]
-   },
    "voxtral_mini_bn_vs_hishab_conformer_large": {
     "wer_delta_pp": 6.4371,
     "wer_ci95_pp": [
@@ -8397,18 +7979,6 @@
  },
  "paired_no_digit_refs": {
   "subakko_test": {
-   "voxtral_mini_bn_vs_fastconformer_ctc": {
-    "wer_delta_pp": -8.2488,
-    "wer_ci95_pp": [
-     -9.2769,
-     -7.3011
-    ],
-    "cer_delta_pp": -2.5318,
-    "cer_ci95_pp": [
-     -3.2764,
-     -1.8965
-    ]
-   },
    "voxtral_mini_bn_vs_hishab_conformer_large": {
     "wer_delta_pp": -2.4307,
     "wer_ci95_pp": [
@@ -8603,18 +8173,6 @@
    }
   },
   "banspeech": {
-   "voxtral_mini_bn_vs_fastconformer_ctc": {
-    "wer_delta_pp": -7.4245,
-    "wer_ci95_pp": [
-     -8.612,
-     -6.2519
-    ],
-    "cer_delta_pp": -3.0765,
-    "cer_ci95_pp": [
-     -3.6134,
-     -2.5487
-    ]
-   },
    "voxtral_mini_bn_vs_hishab_conformer_large": {
     "wer_delta_pp": -6.1967,
     "wer_ci95_pp": [

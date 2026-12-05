@@ -42,7 +42,6 @@ ALL_MODELS = [
     ("whistle_bn_bd_a100", "Whistle bn-BD (55M, A100)", "#9a5b13", "private"),
     ("whistle_bn_bd", "Whistle bn-BD (55M, CPU)", "#9a5b13", "private"),
     ("rumble_bn", "Rumble-2-Flash bn-BD (retired)", "#0a7fa0", "private"),   # passes the checks against its neighbours
-    ("fastconformer_ctc", "ehzawad FastConformer-CTC", "#6250d6", "public"),
     ("hishab_conformer_large", "Conformer Large (hishab)", "#e34948", "public"),
     ("whisper_medium", "Whisper Medium", "#2a78d6", "public"),
     ("wav2vec2", "Wav2Vec2", "#8a8880", "public"),

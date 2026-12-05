@@ -39,7 +39,9 @@ from pydantic import BaseModel
 import asr_core
 import backends
 
-MODEL_PATH = os.environ.get("STT_MODEL", "model/stt_bn_fastconformer_ctc.nemo")
+MODEL_PATH = os.environ.get("STT_MODEL")
+if not MODEL_PATH:
+    raise SystemExit("set STT_MODEL to a .nemo file or a Hugging Face wav2vec2 directory")
 DEVICE = backends.DEVICE
 
 print(f"[bench] loading {MODEL_PATH} on {DEVICE}", flush=True)

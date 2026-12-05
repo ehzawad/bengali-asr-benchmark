@@ -13,7 +13,7 @@ import numpy as np
 from bench_score import norm
 
 OUT = os.environ.get("BENCH_OUT", "outputs_fleurs")
-PUBLIC = ["fastconformer_ctc", "hishab_conformer_large", "whisper_medium", "wav2vec2", "indic_transcribe_core", "hima_asr"]
+PUBLIC = ["hishab_conformer_large", "whisper_medium", "wav2vec2", "indic_transcribe_core", "hima_asr"]
 PRIVATE = ["voxtral_mini_bn", "fastconformer_hybrid_bn", "canary_1b_v2_bn", "qwen3_asr_bn", "whisper_turbo_bn", "whistle_bn_bd", "whistle_bn_bd_a100",
            "granite_speech_bn", "rumble_bn", "rumble_bn_rec", "rumble_bn_v2", "rumble_bn_v2_rec"]
 MODELS = [m for m in PUBLIC + PRIVATE if Path(f"{OUT}/{m}/predictions.json").exists()]
@@ -66,7 +66,7 @@ for m, v in sorted(res.items(), key=lambda kv: kv[1]["wer"]):
     ci = f"[{v['wer_ci95'][0]*100:.2f}-{v['wer_ci95'][1]*100:.2f}]"
     print(f"{m:<26}{v['wer']*100:8.2f}{ci:>18}{v['cer']*100:8.2f}")
 
-# paired: fastconformer_ctc vs Conformer Large and vs Whisper Medium
+# paired: a minus b on the same test recordings
 def paired_delta(A, B):
     ea, na, ca, nca, ka = store[A]
     eb, nb, cb, ncb, kb = store[B]
@@ -88,13 +88,6 @@ def paired_delta(A, B):
         "cer_delta_pp": round(float((ca.sum() - cb.sum()) / nca.sum() * 100), 4),
         "cer_ci95_pp": [round(float(dc[250] * 100), 4), round(float(dc[9750] * 100), 4)]}
 
-paired = paired_delta("fastconformer_ctc", "hishab_conformer_large")
-print("\npaired vs hishab_conformer_large (test-only):")
-print(json.dumps(paired, indent=1))
-paired_extra = {}
-for b in ("hishab_conformer_large", "whisper_medium"):
-    paired_extra[f"fastconformer_ctc_vs_{b}"] = paired_delta("fastconformer_ctc", b)
-    print(f"fastconformer_ctc vs {b}: {json.dumps(paired_extra[f'fastconformer_ctc_vs_{b}'])}")
 paired_mini = {}
 for b in [m for m in MODELS if m != "voxtral_mini_bn"]:   # Voxtral Mini against every other model
     paired_mini[f"voxtral_mini_bn_vs_{b}"] = paired_delta("voxtral_mini_bn", b)
@@ -123,7 +116,7 @@ out["speed_default_runtime"] = speeds
 Path(f"{OUT}/clean_test_table.json").write_text(json.dumps(
     {"split": "FLEURS test only (920 utterances); the FLEURS validation split is excluded for every model",
      "excluded": "FLEURS validation (402 utterances)",
-     "models": res, "paired_vs_best": paired, "paired_fastconformer_ctc": paired_extra,
+     "models": res,
      "paired_voxtral_mini_bn": paired_mini,
      "speed_default_runtime": speeds}, indent=1))
 print(f"\nwrote {OUT}/clean_test_table.json")

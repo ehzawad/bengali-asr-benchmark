@@ -39,7 +39,6 @@ MODELS = {
     "fastconformer_hybrid_bn": "FastConformer hybrid bn-BD ‡",
     "hishab_conformer_large": "Conformer Large (hishab)",
     "whisper_medium": "Whisper Medium",
-    "fastconformer_ctc": "ehzawad FastConformer-CTC",
     "wav2vec2": "Wav2Vec2",
     "whistle_bn_bd": "Whistle bn-BD ‡ (55M, CPU engine)",
     "whistle_bn_bd_a100": "Whistle bn-BD ‡ (55M, A100, greedy)",
@@ -59,11 +58,11 @@ SECOND = {p[1] for p in PAIRS}
 WHISTLE = PAIRS[0]
 MIN_SECONDS = 0.5
 SEED = 20260903
-PAIRED = ["granite_speech_bn", "voxtral_mini_bn", "fastconformer_ctc", "rumble_bn", "rumble_bn_rec", "rumble_bn_v2", "rumble_bn_v2_rec"]   # compared pairwise with every other model
+PAIRED = ["granite_speech_bn", "voxtral_mini_bn", "rumble_bn", "rumble_bn_rec", "rumble_bn_v2", "rumble_bn_v2_rec"]   # compared pairwise with every other model
 # provenance flags for the other publishers' models, from their model cards (as in the README): N = card does not list
 # the corpus, S = trained on another split of it; every other cell is U (the card does not say either way). The
 # author's models (OWN) carry no flag, and FLEURS is reported without flags.
-OWN = {m for m, label in MODELS.items() if "‡" in label} | {"fastconformer_ctc"}
+OWN = {m for m, label in MODELS.items() if "‡" in label}
 FLAGS = {"hishab_conformer_large": dict(subakko_test="S", banspeech="N", cv17_bn_test="S", ben10_valid="N", vaani_test="N",
                                         spring_r1_test="N", spring_r2_test="N", kathbath_test_known="S",
                                         kathbath_test_unknown="S", indicvoices_conv="N")}

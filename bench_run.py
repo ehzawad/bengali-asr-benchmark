@@ -11,7 +11,7 @@ to CTC and autoregressive models alike.
 A model that raises on a clip yields an EMPTY hypothesis that stays in the
 denominator; failures are never dropped.
 
-  bench_run.py --kind nemo --model /path/to.nemo --label fastconformer_ctc
+  bench_run.py --kind nemo --model /path/to.nemo --label hishab_conformer_large
 
 BENCH_ASSETS (default .) holds eval_manifest.json and eval_fleurs_bn/;
 BENCH_OUT_ROOT (default outputs_fleurs) receives <label>/predictions.json + run_meta.json.

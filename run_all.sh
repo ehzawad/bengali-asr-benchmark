@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Every model (four public, seven private ehzawad bn-BD fine-tunes) on FLEURS (1,322 clips) and the ten
+# Every model (three public, seven private ehzawad bn-BD fine-tunes) on FLEURS (1,322 clips) and the ten
 # 1,000-utterance subsets: greedy,
 # batch 1, one model resident at a time, the harness unchanged (bench_run.py for FLEURS,
 # bench_run_set.py for the subsets), checkpoints at the revisions in
@@ -53,13 +53,12 @@ multi() { local py=$1 set=$2 label=$3 kind=$4 model=$5; shift 5; local tag=${set
 mkdir -p outputs_fleurs outputs_multiset
 PY=${BENCH_PY:-python}
 snapshot() { ${BENCH_PY:-python} -c "from huggingface_hub import snapshot_download as s; print(s('$1', revision='$(rev "$1")'))"; }
-MODELS=${MODELS:-"fastconformer_ctc hishab_conformer_large wav2vec2 whisper_medium voxtral_mini_bn
+MODELS=${MODELS:-"hishab_conformer_large wav2vec2 whisper_medium voxtral_mini_bn
                    fastconformer_hybrid_bn canary_1b_v2_bn whisper_turbo_bn qwen3_asr_bn granite_speech_bn rumble_bn"}
 say "models: $(echo $MODELS); FLEURS and the subsets, one model at a time"
 for label in $MODELS; do
   py=$PY
   case $label in
-    fastconformer_ctc)      args=(nemo "$(nemo_path ehzawad/stt_bn_fastconformer_ctc stt_bn_fastconformer_ctc_v2.nemo)") ;;
     hishab_conformer_large) args=(nemo "$(nemo_path hishab/titu_stt_bn_conformer_large titu_stt_bn_conformer_large.nemo)") ;;
     wav2vec2)               args=(wav2vec2 SayedShaun/bangla-wave2vec2-unigram --revision "$(rev SayedShaun/bangla-wave2vec2-unigram)") ;;
     whisper_medium)         # every autoregressive decoder runs under vLLM (Whisper Medium, Whisper turbo, Qwen3-ASR, Voxtral Mini)
