@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Every model (three public, seven private ehzawad bn-BD fine-tunes) on FLEURS (1,322 clips) and the ten
+# Every model (three public, six private ehzawad bn-BD fine-tunes) on FLEURS (1,322 clips) and the ten
 # 1,000-utterance subsets: greedy,
 # batch 1, one model resident at a time, the harness unchanged (bench_run.py for FLEURS,
 # bench_run_set.py for the subsets), checkpoints at the revisions in
 # outputs_fleurs/checkpoint_revisions.json. This produced every run in outputs_fleurs/ and
 # outputs_multiset/ (except the Whistle runs, imported), on one Colab A100-SXM4-40GB; granite_speech_bn ran later
-# on another A100-SXM4-40GB card and rumble_bn on an A100-SXM4-80GB. rumble_bn_rec (the model card's recommended
-# decoding: a per-piece token cap and a repeat collapse) is not produced by this script, nor are rumble_bn_v2 and
-# rumble_bn_v2_rec (Rumble-2-Flash bn, decoded on a B200 with vLLM 0.34 through the same backend), nor hima_asr and
+# on another A100-SXM4-40GB card. rumble_bn_v2 and rumble_bn_v2_rec (Rumble-2-Flash bn, decoded on a B200 with
+# vLLM 0.34 through bench_run.py's rumble_vllm backend; rumble_bn_v2_rec with the model card's recommended decoding,
+# a per-piece token cap and a repeat collapse) are not produced by this script, nor are hima_asr and
 # indic_transcribe_core (decoded on an RTX A6000 with bench_run.py's hima and indic backends, transformers 5.23). A completed run (run_meta.json present) is
 # skipped, never overwritten.
 #
@@ -54,7 +54,7 @@ mkdir -p outputs_fleurs outputs_multiset
 PY=${BENCH_PY:-python}
 snapshot() { ${BENCH_PY:-python} -c "from huggingface_hub import snapshot_download as s; print(s('$1', revision='$(rev "$1")'))"; }
 MODELS=${MODELS:-"hishab_conformer_large wav2vec2 whisper_medium voxtral_mini_bn
-                   fastconformer_hybrid_bn canary_1b_v2_bn whisper_turbo_bn qwen3_asr_bn granite_speech_bn rumble_bn"}
+                   fastconformer_hybrid_bn canary_1b_v2_bn whisper_turbo_bn qwen3_asr_bn granite_speech_bn"}
 say "models: $(echo $MODELS); FLEURS and the subsets, one model at a time"
 for label in $MODELS; do
   py=$PY
@@ -86,12 +86,6 @@ for label in $MODELS; do
       py=${BENCH_PY_VLLM:?set BENCH_PY_VLLM for granite_speech_bn}
       export PATH="$(dirname "$py"):$PATH"
       args=(granite_speech_vllm "$(snapshot ehzawad/granite-speech-5.0-2b-bn-BD)" --revision "$(rev ehzawad/granite-speech-5.0-2b-bn-BD)") ;;
-    rumble_bn)              # added 21 Nov 2026, decoded on an A100-SXM4-80GB with the same harness
-                            # RETIRED: superseded by ehzawad/Rumble-2-Flash-bn; its repository was removed
-                            # from the Hub, so this row can no longer be re-run (its outputs stay for the record)
-      py=${BENCH_PY_VLLM:?set BENCH_PY_VLLM for rumble_bn}
-      export PATH="$(dirname "$py"):$PATH"
-      args=(rumble_vllm "$(snapshot ehzawad/Rumble-2-Flash-bn-BD)" --revision "$(rev ehzawad/Rumble-2-Flash-bn-BD)") ;;
     *) say "unknown model $label"; continue ;;
   esac
   fleurs "$py" $label "${args[@]}"

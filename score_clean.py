@@ -42,23 +42,21 @@ MODELS = {
     "wav2vec2": "Wav2Vec2",
     "whistle_bn_bd": "Whistle bn-BD ‡ (55M, CPU engine)",
     "whistle_bn_bd_a100": "Whistle bn-BD ‡ (55M, A100, greedy)",
-    "rumble_bn": "Rumble-2-Flash bn-BD ‡ (retired; superseded by Rumble-2-Flash bn; plain greedy)",
-    "rumble_bn_rec": "Rumble-2-Flash bn-BD ‡ (retired; superseded by Rumble-2-Flash bn; recommended decoding)",
     "rumble_bn_v2": "Rumble-2-Flash bn ‡ (plain greedy)",
     "rumble_bn_v2_rec": "Rumble-2-Flash bn ‡ (recommended decoding)",
     "indic_transcribe_core": "Indic-Transcribe-core (Bodhan AI)",
     "hima_asr": "Hima-ASR (Prahaladha)",
 }
-# one checkpoint, two rows: Whistle bn-BD under two runtimes (CPU engine, A100 greedy), and Rumble-2-Flash bn-BD and
-# Rumble-2-Flash bn each under two decodings (plain greedy, the harness protocol; the model card's recommended decoding). Each row is ranked against
+# one checkpoint, two rows: Whistle bn-BD under two runtimes (CPU engine, A100 greedy), and Rumble-2-Flash bn under
+# two decodings (plain greedy, the harness protocol; the model card's recommended decoding). Each row is ranked against
 # the other models, not against its sibling; the remaining models' ranks are computed with the first row of each pair
-PAIRS = [["whistle_bn_bd", "whistle_bn_bd_a100"], ["rumble_bn", "rumble_bn_rec"], ["rumble_bn_v2", "rumble_bn_v2_rec"]]
+PAIRS = [["whistle_bn_bd", "whistle_bn_bd_a100"], ["rumble_bn_v2", "rumble_bn_v2_rec"]]
 SIBLING = {a: b for p in PAIRS for a, b in (p, p[::-1])}
 SECOND = {p[1] for p in PAIRS}
 WHISTLE = PAIRS[0]
 MIN_SECONDS = 0.5
 SEED = 20260903
-PAIRED = ["granite_speech_bn", "voxtral_mini_bn", "rumble_bn", "rumble_bn_rec", "rumble_bn_v2", "rumble_bn_v2_rec"]   # compared pairwise with every other model
+PAIRED = ["granite_speech_bn", "voxtral_mini_bn", "rumble_bn_v2", "rumble_bn_v2_rec"]   # compared pairwise with every other model
 # provenance flags for the other publishers' models, from their model cards (as in the README): N = card does not list
 # the corpus, S = trained on another split of it; every other cell is U (the card does not say either way). The
 # author's models (OWN) carry no flag, and FLEURS is reported without flags.

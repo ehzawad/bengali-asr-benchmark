@@ -119,24 +119,6 @@
    ],
    "cer": 0.05223
   },
-  "rumble_bn": {
-   "n": 920,
-   "wer": 0.155,
-   "wer_ci95": [
-    0.14369,
-    0.16707
-   ],
-   "cer": 0.04934
-  },
-  "rumble_bn_rec": {
-   "n": 920,
-   "wer": 0.155,
-   "wer_ci95": [
-    0.14369,
-    0.16707
-   ],
-   "cer": 0.04934
-  },
   "rumble_bn_v2": {
    "n": 920,
    "wer": 0.15461,
@@ -323,34 +305,6 @@
    "cer_ci95_pp": [
     -0.6492,
     -0.2496
-   ]
-  },
-  "voxtral_mini_bn_vs_rumble_bn": {
-   "a": "voxtral_mini_bn",
-   "b": "rumble_bn",
-   "wer_delta_pp": -0.7714,
-   "wer_ci95_pp": [
-    -1.3404,
-    -0.1919
-   ],
-   "cer_delta_pp": -0.1548,
-   "cer_ci95_pp": [
-    -0.3148,
-    0.0035
-   ]
-  },
-  "voxtral_mini_bn_vs_rumble_bn_rec": {
-   "a": "voxtral_mini_bn",
-   "b": "rumble_bn_rec",
-   "wer_delta_pp": -0.7714,
-   "wer_ci95_pp": [
-    -1.3404,
-    -0.1919
-   ],
-   "cer_delta_pp": -0.1548,
-   "cer_ci95_pp": [
-    -0.3148,
-    0.0035
    ]
   },
   "voxtral_mini_bn_vs_rumble_bn_v2": {

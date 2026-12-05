@@ -7,8 +7,9 @@ sets) and the two-model comparison on one GPU (page 4, cleaned subsets), read fr
   * outputs_compare3/summary.json           — Voxtral Mini and Qwen3-ASR bn-BD on one A100 and one B200
   * eval_manifest.json                      — FLEURS clip durations
 Pages 1-3: one NVIDIA A100-SXM4-40GB (Colab), greedy at batch 1, one model at a time; Whistle bn-BD on an A100 80 GB
-and a CPU, Rumble-2-Flash bn-BD's accuracy on an A100-SXM4-80GB (it has no bar in the speed chart until its
-A100-SXM4-40GB timing is in). Granite Speech bn-BD is in the README only.
+and a CPU; Rumble-2-Flash bn's accuracy on a B200 (vLLM 0.34) and its timing in a separate run on an A100 80 GB
+(outputs_fleurs/_rumble_bn_v2_a100_timing/). Granite Speech bn-BD, Hima-ASR and Indic-Transcribe-core are in the
+README only.
 
 Every number is read from those files so the PDF cannot drift from the runs, and the claims the
 text makes are asserted against them. The README carries the full tables and intervals.
@@ -41,7 +42,7 @@ ALL_MODELS = [
     ("whisper_turbo_bn", "Whisper turbo bn-BD", "#008300", "private"),
     ("whistle_bn_bd_a100", "Whistle bn-BD (55M, A100)", "#9a5b13", "private"),
     ("whistle_bn_bd", "Whistle bn-BD (55M, CPU)", "#9a5b13", "private"),
-    ("rumble_bn", "Rumble-2-Flash bn-BD (retired)", "#0a7fa0", "private"),   # passes the checks against its neighbours
+    ("rumble_bn_v2", "Rumble-2-Flash bn", "#0a7fa0", "private"),   # passes the checks against its neighbours
     ("hishab_conformer_large", "Conformer Large (hishab)", "#e34948", "public"),
     ("whisper_medium", "Whisper Medium", "#2a78d6", "public"),
     ("wav2vec2", "Wav2Vec2", "#8a8880", "public"),
@@ -72,10 +73,15 @@ FLEURS_TEST_S = statistics.mean(r["duration"] for r in json.loads(Path("eval_man
                                 if r["split"] == "test")
 
 
-VLLM = {MINI, "whisper_medium", "whisper_turbo_bn", "qwen3_asr_bn", "rumble_bn"}   # the autoregressive decoders
+VLLM = {MINI, "whisper_medium", "whisper_turbo_bn", "qwen3_asr_bn", "rumble_bn_v2"}   # the autoregressive decoders
 CPU = {"whistle_bn_bd"}   # run on CPU with its own engine, so its time is not compared with the A100 rows
 WHISTLE = {"whistle_bn_bd", "whistle_bn_bd_a100"}   # the same checkpoint, A100 (JAX, greedy) and CPU (needle engine)
-UNTIMED = [k for k in KEYS if k not in CLEAN["speed_default_runtime"]]   # accuracy only so far: no bar in the speed chart
+# Rumble-2-Flash bn: accuracy run on a shared B200 (no speed), timed in a separate run on an A100 80 GB
+TIMED_APART = {"rumble_bn_v2": "outputs_fleurs/_rumble_bn_v2_a100_timing/predictions.json"}
+SPEED_APART = {k: statistics.mean(1000 * r["wall_clock_seconds"] for r in json.loads(Path(f).read_text())
+                                  if r["split"] == "test" and r.get("wall_clock_seconds") is not None)
+               for k, f in TIMED_APART.items() if k in KEYS and Path(f).exists()}
+UNTIMED = [k for k in KEYS if k not in CLEAN["speed_default_runtime"] and k not in SPEED_APART]   # no bar in the speed chart
 HATCH = "///"
 GPU_WHISTLE = (json.loads(Path("outputs_fleurs/whistle_bn_bd_a100/run_meta.json").read_text())["device"]
                .replace("GPU: NVIDIA ", "an ").replace("-SXM4-80GB", " (80 GB)") if Path("outputs_fleurs/whistle_bn_bd_a100/run_meta.json").exists() else "")
@@ -91,7 +97,7 @@ def wer(k, s):
 
 
 def ms(k):
-    return CLEAN["speed_default_runtime"][k]["ms_per_clip_mean"]
+    return SPEED_APART[k] if k in SPEED_APART else CLEAN["speed_default_runtime"][k]["ms_per_clip_mean"]
 
 
 def text_block(fig, x, y, text, width, size=9.5, color=INK_2, weight="normal", spacing=1.5):
@@ -130,8 +136,9 @@ def header(fig, title, subtitle):
 def footer(fig, page, text=None):
     fig.text(0.06, 0.03, text or "bengali-asr-benchmark · Colab A100-SXM4-40GB, 13 Oct 2026 · Whistle bn-BD: A100 80 GB "
              "and CPU, 21-22 Oct · full tables in README.md", size=7, color=MUTED)
-    if text is None and "rumble_bn" in KEYS:
-        fig.text(0.06, 0.017, "Rumble-2-Flash bn-BD: accuracy on an A100-SXM4-80GB, 21 Nov 2026", size=7, color=MUTED)
+    if text is None and "rumble_bn_v2" in KEYS:
+        fig.text(0.06, 0.017, "Rumble-2-Flash bn: accuracy on a B200 (vLLM 0.34), 26 Nov 2026; timing on an A100 80 GB",
+                 size=7, color=MUTED)
     fig.text(0.94, 0.03, str(page), size=7, color=MUTED, ha="right")
 
 
@@ -235,12 +242,12 @@ def BD_NOTES(best):
         "SUBAK.KO and Common Voice are not clean head-to-heads for Conformer Large, whose card lists both corpora.",
         "Ben-10 is regional dialect speech written in dialect spelling; its test split is private, so this is its "
         "validation split. Common Voice records no speaker region.",
-    ] + ([f"Rumble-2-Flash bn-BD runs to the 500-token cap on "
-          f"{MS['models']['rumble_bn']['ben10_valid']['clips_at_token_cap']} Ben-10 recordings, mostly repeating a "
-          f"phrase ({wer('rumble_bn', 'ben10_valid'):.1f}%); with its model card's recommended decoding (a token cap "
-          f"per piece set by its length, and repeats collapsed) it reads "
-          f"{100 * MS['models']['rumble_bn_rec']['ben10_valid']['wer']:.1f}%."]
-         if "rumble_bn" in KEYS and "rumble_bn_rec" in MS["models"] else [])
+    ] + ([f"Rumble-2-Flash bn runs to the 500-token cap on "
+          f"{MS['models']['rumble_bn_v2']['ben10_valid']['clips_at_token_cap']} Ben-10 recordings "
+          f"({wer('rumble_bn_v2', 'ben10_valid'):.1f}%); with its model card's recommended decoding (a token cap per "
+          f"piece set by its length, and repeats collapsed) it reads "
+          f"{100 * MS['models']['rumble_bn_v2_rec']['ben10_valid']['wer']:.1f}%."]
+         if "rumble_bn_v2" in KEYS and "rumble_bn_v2_rec" in MS["models"] else [])
 
 
 def page1(pdf):
@@ -266,7 +273,8 @@ def page3(pdf):
     for j, k in enumerate(keys):
         ax.barh(-j, ms(k), height=0.62, color=COLOR[k], alpha=1 if k == MINI else 0.5,
                 hatch=HATCH if k in CPU else None, edgecolor=PAGE if k in CPU else None)
-        ax.text(ms(k) + 25, -j, f"{ms(k):,.0f} ms" + (" on CPU" if k in CPU else ""), va="center", size=8.8,
+        ax.text(ms(k) + 25, -j, f"{ms(k):,.0f} ms" + (" on CPU" if k in CPU else " (A100 80 GB)" if k in SPEED_APART else ""),
+                va="center", size=8.8,
                 weight="bold" if k == MINI else "normal", color=INK)
     ax.set_yticks([-j for j in range(len(keys))])
     ax.set_yticklabels([NAME[k] for k in keys], size=9)
@@ -295,6 +303,8 @@ def page3(pdf):
                    + (" Whistle bn-BD appears twice: on an A100 in JAX (greedy), comparable with the other bars, and "
                       "hatched on one CPU core in its needle engine, the on-device cost."
                       if CPU & set(KEYS) else "")
+                   + (f" {andjoin(NAME[k] for k in SPEED_APART)}: timed in a separate run on an A100 (80 GB)."
+                      if SPEED_APART else "")
                    + (f" {andjoin(NAME[k] for k in UNTIMED)} has no bar yet: its timing on the same A100 model (40 GB) "
                       "is being measured." if UNTIMED else ""), 100, size=9.4, color=INK)
 
@@ -302,8 +312,8 @@ def page3(pdf):
     heading(fig, 0.06, y, "How it was measured")
     y = bullets(fig, 0.06, y - 0.032, [
         f"One Colab A100 (40 GB) on 13 Oct 2026, one model on the GPU at a time; Whistle bn-BD on {GPU_WHISTLE} "
-        "and a CPU on 21-22 Oct" + ("; Rumble-2-Flash bn-BD's accuracy on an A100 (80 GB) on 21 Nov 2026, vLLM 0.31."
-                                    if "rumble_bn" in KEYS else "."),
+        "and a CPU on 21-22 Oct" + ("; Rumble-2-Flash bn on a B200 (vLLM 0.34) on 26 Nov 2026."
+                                    if "rumble_bn_v2" in KEYS else "."),
         "The same audio for every model: 16 kHz, cut at pauses into pieces of at most 25 s.",
         "Plain decoding: greedy, one clip at a time, no external language model (Whistle bn-BD on CPU: its engine's "
         "default decoding).",

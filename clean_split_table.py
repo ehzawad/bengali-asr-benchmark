@@ -15,7 +15,7 @@ from bench_score import norm
 OUT = os.environ.get("BENCH_OUT", "outputs_fleurs")
 PUBLIC = ["hishab_conformer_large", "whisper_medium", "wav2vec2", "indic_transcribe_core", "hima_asr"]
 PRIVATE = ["voxtral_mini_bn", "fastconformer_hybrid_bn", "canary_1b_v2_bn", "qwen3_asr_bn", "whisper_turbo_bn", "whistle_bn_bd", "whistle_bn_bd_a100",
-           "granite_speech_bn", "rumble_bn", "rumble_bn_rec", "rumble_bn_v2", "rumble_bn_v2_rec"]
+           "granite_speech_bn", "rumble_bn_v2", "rumble_bn_v2_rec"]
 MODELS = [m for m in PUBLIC + PRIVATE if Path(f"{OUT}/{m}/predictions.json").exists()]
 
 

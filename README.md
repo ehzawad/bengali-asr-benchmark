@@ -1,10 +1,9 @@
 # Bengali ASR benchmark
 
-A controlled comparison of fourteen Bengali speech-to-text models on eleven evaluation sets. Five models are
-public checkpoints; nine are the author's Bengali fine-tunes, marked ‡ (private, except Rumble-2-Flash bn, public but gated;
-Rumble-2-Flash bn-BD is retired). Three of them have two rows: Whistle bn-BD, a 55M-parameter on-device model measured on an A100
-and on CPU, Rumble-2-Flash bn-BD, scored under plain greedy decoding and under its model card's recommended
-decoding, and Rumble-2-Flash bn, scored under the same two decodings. The sets are:
+A controlled comparison of thirteen Bengali speech-to-text models on eleven evaluation sets. Five models are
+public checkpoints; eight are the author's Bengali fine-tunes, marked ‡ (private, except Rumble-2-Flash bn, public but gated).
+Two of them have two rows: Whistle bn-BD, a 55M-parameter on-device model measured on an A100 and on CPU, and
+Rumble-2-Flash bn, scored under plain greedy decoding and under its model card's recommended decoding. The sets are:
 
 - the FLEURS Bengali test split;
 - 1,000-utterance samples of six Indian sets: Vaani, SPRING-INX R1 and R2, Kathbath (known- and
@@ -20,18 +19,14 @@ Every decode ran on one Colab A100-SXM4-40GB, one model at a time, greedy at bat
 audio path and the same scorer, so accuracy and speed are comparable across the tables. The exceptions are
 Whistle bn-BD, run later on an A100-SXM4-80GB in JAX (greedy, batch 1) and on CPU in its own engine (see
 [On-device model: Whistle bn-BD](#on-device-model-whistle-bn-bd)), Granite Speech 5.0 2B bn-BD, added
-on 23 Oct 2026 and decoded with the same harness on another A100-SXM4-40GB, Rumble-2-Flash bn-BD, added
-on 21 Nov 2026 with the same harness on an A100-SXM4-80GB (the same chip with more memory; its timing on an
-A100-SXM4-40GB, comparable with the other rows, is being measured; see
-[Rumble-2-Flash bn-BD: plain and recommended decoding](#rumble-2-flash-bn-bd-plain-and-recommended-decoding)),
-and Rumble-2-Flash bn, added on 27 Nov 2026 with the same harness backend and audio path on a B200 under
+on 23 Oct 2026 and decoded with the same harness on another A100-SXM4-40GB, and Rumble-2-Flash bn, added on 27 Nov 2026 with the same harness backend and audio path on a B200 under
 vLLM 0.34 (accuracy; its timing was measured in a separate run of the same harness on an A100-SXM4-80GB; see
 [Rumble-2-Flash bn: plain and recommended decoding](#rumble-2-flash-bn-plain-and-recommended-decoding)),
 and Indic-Transcribe-core and Hima-ASR, added on 27 Nov 2026 with the same audio path and scorer on an RTX A6000 under
 their documented Hugging Face transformers runtime (see
 [Indic-Transcribe-core and Hima-ASR](#indic-transcribe-core-and-hima-asr)).
 Every other autoregressive decoder (Voxtral Mini, Whisper Medium, Whisper turbo, Qwen3-ASR, Granite Speech,
-Rumble-2-Flash) ran through vLLM, except Hima-ASR and Indic-Transcribe-core (transformers); the CTC and RNN-T models, Canary and Wav2Vec2 through NeMo or PyTorch. Voxtral
+Rumble-2-Flash bn) ran through vLLM, except Hima-ASR and Indic-Transcribe-core (transformers); the CTC and RNN-T models, Canary and Wav2Vec2 through NeMo or PyTorch. Voxtral
 Mini and Qwen3-ASR were also decoded together on one A100 and on one B200 (see
 [Two-model comparison on one GPU](#two-model-comparison-on-one-gpu)).
 
@@ -39,7 +34,7 @@ The ‡ models are private or gated, so not every reader can run them; they are 
 own fine-tunes in the public field.
 
 Report: [`asr_benchmark.pdf`](asr_benchmark.pdf), a short summary centred on Voxtral Mini bn-BD on the full
-sets (Rumble-2-Flash included, Granite Speech not), plus one page for the two-model comparison, rendered
+sets (Rumble-2-Flash bn included; Granite Speech, Hima-ASR and Indic-Transcribe-core not), plus one page for the two-model comparison, rendered
 by `make_report.py` from the committed summaries. Its first three pages predate the cleaned subsets. This
 README has the current tables and intervals.
 
@@ -80,7 +75,7 @@ output.
   manifests, stops if a committed list disagrees, and re-scores every model's committed predictions on the
   kept clips with `bench_score.norm` and jiwer, with 95 % bootstraps over distinct references, into
   [`outputs_clean/summary_clean.json`](outputs_clean/summary_clean.json).
-- **Effect:** cleaning lowers each model's average WER over the eleven sets by 0.5–1.1 points and leaves
+- **Effect:** cleaning lowers each model's average WER over the eleven sets by 0.5–1.0 points and leaves
   the order nearly unchanged.
 - **Full sets:** their scores stay in `outputs_fleurs/summary.json`, `outputs_fleurs/clean_test_table.json`
   and `outputs_multiset/summary_multiset.json`.
@@ -105,29 +100,27 @@ All models by average rank over the eleven cleaned sets:
 
 | Model | Average rank (1 is best) | Sets with the lowest WER | Average WER | Average CER |
 |---|---:|---|---:|---:|
-| Whisper turbo bn-BD ‡ | 4.2 | — | 21.9% | 9.9% |
+| Whisper turbo bn-BD ‡ | 4.1 | — | 21.9% | 9.9% |
 | Qwen3-ASR 1.7B bn-BD ‡ | 4.4 | — | 21.9% | 9.8% |
-| Indic-Transcribe-core (Bodhan AI) | 4.7 | FLEURS, SPRING R1, SPRING R2, IndicVoices, BanSpeech | 21.8% | 9.3% |
-| Canary 1B v2 bn-BD ‡ | 5.0 | — | 23.1% | 10.4% |
-| Voxtral Mini bn-BD ‡ | 5.6 | SUBAK.KO | 22.8% | 10.2% |
-| FastConformer hybrid bn-BD ‡ | 6.4 | Ben-10 | 22.4% | 9.8% |
-| Conformer Large (hishab) | 7.2 | Kathbath ×2, Common Voice (trained on all three) | 25.5% | 10.7% |
-| Rumble-2-Flash bn ‡ (recommended decoding) | 7.4 | Vaani, Ben-10 | 23.0% | 9.6% |
-| Hima-ASR (Prahaladha) | 7.5 | — | 23.3% | 10.3% |
-| Rumble-2-Flash bn ‡ (plain greedy) | 7.7 | Vaani | 23.6% | 10.1% |
-| Rumble-2-Flash bn-BD ‡ (retired; superseded by Rumble-2-Flash bn; recommended decoding) | 7.8 | — | 22.8% | 9.7% |
-| Rumble-2-Flash bn-BD ‡ (retired; superseded by Rumble-2-Flash bn; plain greedy) | 8.6 | — | 24.4% | 10.6% |
-| Granite Speech 5.0 2B bn-BD ‡ | 8.7 | — | 23.6% | 10.6% |
-| Whisper Medium | 8.7 | — | 26.1% | 12.5% |
-| Whistle bn-BD ‡ (55M, CPU engine) | 12.4 | — | 29.2% | 14.2% |
-| Whistle bn-BD ‡ (55M, A100, greedy) | 13.2 | — | 35.6% | 20.5% |
-| Wav2Vec2 | 13.7 | — | 33.2% | 13.1% |
+| Indic-Transcribe-core (Bodhan AI) | 4.5 | FLEURS, SPRING R1, SPRING R2, IndicVoices, BanSpeech | 21.8% | 9.3% |
+| Canary 1B v2 bn-BD ‡ | 4.9 | — | 23.1% | 10.4% |
+| Voxtral Mini bn-BD ‡ | 5.5 | SUBAK.KO | 22.8% | 10.2% |
+| FastConformer hybrid bn-BD ‡ | 6.1 | Ben-10 | 22.4% | 9.8% |
+| Conformer Large (hishab) | 6.6 | Kathbath ×2, Common Voice (trained on all three) | 25.5% | 10.7% |
+| Rumble-2-Flash bn ‡ (recommended decoding) | 6.9 | Vaani, Ben-10 | 23.0% | 9.6% |
+| Hima-ASR (Prahaladha) | 7.0 | — | 23.3% | 10.3% |
+| Rumble-2-Flash bn ‡ (plain greedy) | 7.3 | Vaani | 23.6% | 10.1% |
+| Whisper Medium | 8.1 | — | 26.1% | 12.5% |
+| Granite Speech 5.0 2B bn-BD ‡ | 8.2 | — | 23.6% | 10.6% |
+| Whistle bn-BD ‡ (55M, CPU engine) | 11.5 | — | 29.2% | 14.2% |
+| Whistle bn-BD ‡ (55M, A100, greedy) | 12.2 | — | 35.6% | 20.5% |
+| Wav2Vec2 | 12.8 | — | 33.2% | 13.1% |
 
-Ranks and averages weight the eleven sets equally; Ben-10's 60–82 % error rates dominate the average WER
+Ranks and averages weight the eleven sets equally; Ben-10's 60–81 % error rates dominate the average WER
 (121 % for greedy Whistle on the A100, see below). The two Whistle rows are one checkpoint under two
-runtimes, and the two Rumble-2-Flash bn-BD rows and the two Rumble-2-Flash bn rows are each one checkpoint under two
-decodings, so each row is ranked against the thirteen other models, not against its sibling; the other ranks are those
-with Whistle's CPU row and the plain-greedy row of each Rumble-2-Flash model. Positions in the text ("third by
+runtimes and the two Rumble-2-Flash bn rows one checkpoint under two decodings, so each row is ranked against the
+twelve other models, not against its sibling; the other ranks are those with Whistle's CPU row and Rumble-2-Flash
+bn's plain-greedy row. Positions in the text ("third by
 average rank") count the same way: one row per model, a model's other row taking its sibling's place.
 Several leads are inside their intervals (see [Paired comparisons](#paired-comparisons)).
 
@@ -140,22 +133,14 @@ Several leads are inside their intervals (see [Paired comparisons](#paired-compa
 - **FastConformer hybrid bn-BD** is best on the Ben-10 dialects and runs in 0.1 s per clip, 4–9× faster
   than the other timed private models except Whistle bn-BD (139 ms on the A100) and Rumble-2-Flash bn (66 ms on
   an A100-SXM4-80GB).
-- **Rumble-2-Flash bn-BD**, the newest and at 415.0M parameters the smallest of the models decoded through
-  vLLM, leads on no set: the best other model is lower by 1.8 points (SUBAK.KO) to 4.5 points (SPRING R2)
-  on ten sets, each outside its interval. Under plain greedy decoding it is tenth by average rank (24.4 %
-  average WER), held back by Ben-10, where 22 of its 1,000 recordings run to the 500-token cap repeating a
-  phrase (81.9 %). With its model card's recommended decoding it is also tenth (22.8 %, the fifth-lowest
-  average WER; Ben-10 63.9 %), see
-  [Rumble-2-Flash bn-BD: plain and recommended decoding](#rumble-2-flash-bn-bd-plain-and-recommended-decoding).
-  Its timing on an A100-SXM4-40GB is being measured.
 - **Rumble-2-Flash bn** has the lowest WER of all models on Vaani (18.89 %, 0.78 points below Hima-ASR, inside
   the interval, and 2.5 points below Whisper turbo). Under plain greedy decoding it is ninth by average rank (23.6 % average WER; Ben-10
   67.4 %); with its recommended decoding it is eighth (23.0 %), and its Ben-10 score of 60.7 % is the lowest of all
   rows, inside the interval of the FastConformer hybrid's 60.9 %, see
   [Rumble-2-Flash bn: plain and recommended decoding](#rumble-2-flash-bn-plain-and-recommended-decoding).
   On an A100-SXM4-80GB it takes 66 ms per FLEURS test clip (vLLM 0.31, batch 1).
-- **Granite Speech 5.0 2B bn-BD** is eleventh by average rank, tied with Whisper Medium (23.6 % average WER; the
-  retired Rumble-2-Flash bn-BD's plain-greedy row ranks just above it). It leads on
+- **Granite Speech 5.0 2B bn-BD** is eleventh by average rank (23.6 % average WER; Whisper Medium ranks just above
+  it). It leads on
   no set: the best other model is lower by 0.8 points on SUBAK.KO (its closest set, 6.2 %) up to 8.5 points on
   Ben-10, each outside its interval, and it is the slowest model here (961 ms per FLEURS clip).
 
@@ -187,10 +172,8 @@ intervals in brackets; flags as below):
 | Rumble-2-Flash bn ‡ (recommended decoding) | 15.64% [14.8–16.6] | 22.14% [20.5–23.8] | 10.51% [9.7–11.3] | **60.69%** [59.2–62.3] |
 | Hima-ASR (Prahaladha) | 10.23% [9.5–11.0] <sub>U</sub> | 20.84% [19.5–22.2] <sub>U</sub> | 11.66% [10.8–12.6] <sub>U</sub> | 74.14% [72.7–75.5] <sub>U</sub> |
 | Rumble-2-Flash bn ‡ (plain greedy) | 15.64% [14.8–16.6] | 22.09% [20.5–23.8] | 10.51% [9.7–11.3] | 67.37% [62.8–72.8] |
-| Rumble-2-Flash bn-BD ‡ (retired; superseded by Rumble-2-Flash bn; recommended decoding) | 7.13% [6.4–7.9] | 20.73% [19.3–22.1] | 11.14% [10.2–12.0] | 63.89% [62.4–65.4] |
-| Rumble-2-Flash bn-BD ‡ (retired; superseded by Rumble-2-Flash bn; plain greedy) | 7.21% [6.5–8.0] | 20.66% [19.3–22.0] | 11.14% [10.2–12.0] | 81.90% [74.3–90.2] |
-| Granite Speech 5.0 2B bn-BD ‡ | 6.23% [5.3–7.3] | 22.91% [21.4–24.5] | 10.99% [10.1–11.9] | 69.39% [67.5–71.4] |
 | Whisper Medium | 16.48% [15.6–17.4] <sub>U</sub> | 21.93% [20.5–23.4] <sub>U</sub> | 10.12% [9.3–11.0] <sub>U</sub> | 74.79% [73.6–75.9] <sub>U</sub> |
+| Granite Speech 5.0 2B bn-BD ‡ | 6.23% [5.3–7.3] | 22.91% [21.4–24.5] | 10.99% [10.1–11.9] | 69.39% [67.5–71.4] |
 | Whistle bn-BD ‡ (55M, CPU engine) | 13.36% [12.3–14.5] | 30.28% [28.4–32.3] | 17.10% [16.0–18.2] | 79.87% [78.3–81.4] |
 | Whistle bn-BD ‡ (55M, A100, greedy) | 18.84% [15.1–23.3] | 32.69% [29.1–38.0] | 20.53% [17.9–23.8] | 120.86% [114.9–127.2] |
 | Wav2Vec2 | 21.55% [20.6–22.5] <sub>U</sub> | 31.33% [29.6–33.0] <sub>U</sub> | 16.70% [15.7–17.7] <sub>U</sub> | 80.50% [79.5–81.5] <sub>U</sub> |
@@ -205,10 +188,7 @@ intervals in brackets; flags as below):
 - **Indic-Transcribe-core** has the lowest error rate on BanSpeech (16.47 %), 2.77 points [1.79, 3.74] below Voxtral
   Mini; on SUBAK.KO it reads 13.64 % and Hima-ASR 10.23 % (BanSpeech 20.84 %).
 - **Granite Speech bn-BD ‡** is third on SUBAK.KO (6.23 %, +0.81 [+0.19, +1.58] behind Voxtral Mini) and
-  eleventh on BanSpeech (22.91 %).
-- **Rumble-2-Flash bn-BD ‡** is fifth on SUBAK.KO (7.21 %, +1.79 [+1.34, +2.28] behind Voxtral Mini) and
-  fifth on BanSpeech (20.66 %, +1.42 [+0.47, +2.38] behind Voxtral Mini); its recommended decoding reads 7.13 %
-  and 20.73 %.
+  tenth on BanSpeech (22.91 %).
 - **Rumble-2-Flash bn ‡** reads 15.64 % on SUBAK.KO, 22.09 % on BanSpeech and 10.51 % on Common
   Voice; its recommended decoding reads 15.64 %, 22.14 % and 10.51 %.
 - **Digits.** The 288 SUBAK.KO and 72 BanSpeech references that write numbers as digits are outside the
@@ -219,13 +199,9 @@ intervals in brackets; flags as below):
   The hybrid FastConformer reads 60.9 %, Whisper turbo 62.2 % (403 of its 1,000 clips hit the 448-token
   limit), Qwen3-ASR 63.4 % and Conformer Large 63.5 %. Voxtral Mini (70.0 %) and Qwen3-ASR each ran to their
   500-token cap on 18 clips, mostly repeating a word; without them Voxtral Mini reads 61.2 %. Granite Speech
-  (69.4 %) ran to its length cap on 42 clips; without them it reads 65.9 %. Rumble-2-Flash under plain
-  greedy decoding (81.9 %) ran to its 500-token cap on 22 clips, 20 of them repeating a word or phrase;
-  without them it reads 64.6 %. These are conditional diagnostics, since those clips stay in the scores.
-  Rumble-2-Flash's recommended decoding, which cuts those loops, reads 63.9 % (see
-  [Rumble-2-Flash bn-BD: plain and recommended decoding](#rumble-2-flash-bn-bd-plain-and-recommended-decoding)).
-  Rumble-2-Flash bn reads 67.4 % under plain greedy decoding (10 clips reach the 500-token cap) and
-  60.7 % under its recommended decoding. Indic-Transcribe-core reads 68.6 % and Hima-ASR 74.1 %.
+  (69.4 %) ran to its length cap on 42 clips; without them it reads 65.9 %. These are conditional diagnostics, since those
+  clips stay in the scores. Rumble-2-Flash bn reads 67.4 % under plain greedy decoding (10 clips reach the
+  500-token cap) and 60.7 % under its recommended decoding (a per-piece token cap and a repeat collapse). Indic-Transcribe-core reads 68.6 % and Hima-ASR 74.1 %.
   Canary (76.4 %) produced 37 outputs more than 2.5× the reference's length. Greedy Whistle bn-BD on the
   A100 produced 104 such outputs, repeating a word or phrase up to its length cap, hence its 120.9 % (more
   insertions than reference words); the same checkpoint in its CPU engine produced 5 and reads 79.9 %.
@@ -257,10 +233,8 @@ conversational (82 replies under 0.5 s); the other five sets are scored whole.
 | Rumble-2-Flash bn ‡ (recommended decoding) | **18.89%** [17.7–20.1] | 37.75% [36.5–39.0] | 37.21% [35.9–38.5] | 11.97% [11.2–12.8] | 11.36% [10.6–12.2] | 13.94% [13.1–14.9] |
 | Hima-ASR (Prahaladha) | 19.67% [18.5–20.8] <sub>U</sub> | 33.74% [32.5–35.0] <sub>U</sub> | 33.03% [31.8–34.4] <sub>U</sub> | 13.29% [12.5–14.1] <sub>U</sub> | 12.50% [11.7–13.3] <sub>U</sub> | 13.16% [12.3–14.1] <sub>U</sub> |
 | Rumble-2-Flash bn ‡ (plain greedy) | **18.89%** [17.7–20.1] | 37.72% [36.5–39.0] | 37.19% [35.9–38.5] | 11.97% [11.2–12.8] | 11.36% [10.6–12.2] | 13.82% [12.9–14.7] |
-| Rumble-2-Flash bn-BD ‡ (retired; superseded by Rumble-2-Flash bn; recommended decoding) | 22.85% [21.7–24.0] | 37.86% [36.6–39.1] | 37.37% [36.1–38.7] | 11.82% [11.0–12.6] | 11.43% [10.7–12.2] | 13.38% [12.5–14.3] |
-| Rumble-2-Flash bn-BD ‡ (retired; superseded by Rumble-2-Flash bn; plain greedy) | 22.85% [21.7–24.0] | 37.82% [36.6–39.1] | 37.37% [36.1–38.7] | 11.82% [11.0–12.6] | 11.43% [10.7–12.2] | 13.28% [12.4–14.2] |
-| Granite Speech 5.0 2B bn-BD ‡ | 22.52% [21.4–23.7] | 39.15% [37.8–40.5] | 38.08% [36.8–39.5] | 11.72% [10.9–12.5] | 11.46% [10.7–12.3] | 14.04% [13.1–15.0] |
 | Whisper Medium | 26.35% [25.1–27.6] <sub>U</sub> | 40.04% [38.8–41.3] <sub>U</sub> | 39.71% [38.5–40.9] <sub>U</sub> | 9.70% [9.0–10.4] <sub>U</sub> | 9.91% [9.2–10.6] <sub>U</sub> | 24.43% [23.2–25.7] <sub>U</sub> |
+| Granite Speech 5.0 2B bn-BD ‡ | 22.52% [21.4–23.7] | 39.15% [37.8–40.5] | 38.08% [36.8–39.5] | 11.72% [10.9–12.5] | 11.46% [10.7–12.3] | 14.04% [13.1–15.0] |
 | Whistle bn-BD ‡ (55M, CPU engine) | 27.43% [26.1–28.7] | 43.38% [42.1–44.8] | 42.19% [40.9–43.5] | 15.61% [14.7–16.5] | 15.82% [14.9–16.8] | 19.32% [18.1–20.5] |
 | Whistle bn-BD ‡ (55M, A100, greedy) | 28.74% [27.3–30.3] | 48.08% [45.5–51.1] | 47.51% [44.6–50.7] | 17.57% [16.0–19.5] | 17.36% [15.9–19.3] | 20.95% [19.5–22.5] |
 | Wav2Vec2 | 31.28% [29.9–32.7] <sub>U</sub> | 47.28% [46.1–48.6] <sub>U</sub> | 47.31% [46.1–48.5] <sub>U</sub> | 19.07% [18.1–20.0] <sub>U</sub> | 18.80% [17.9–19.7] <sub>U</sub> | 32.72% [31.3–34.2] <sub>U</sub> |
@@ -280,8 +254,7 @@ flag. None of the three means "verified clean".
 - The private fine-tunes other than Whistle bn-BD are lower than those three on the three sets, except Voxtral
   Mini on SPRING R2 (below). Whisper turbo is lowest of them on both SPRING sets
   (21.4 / 36.3 / 36.1 %) and Rumble-2-Flash bn on Vaani (18.9 / 37.7 / 37.2 %);
-  Voxtral Mini reads 22.1 / 36.9 / 40.0 %, Granite Speech 22.5 / 39.1 / 38.1 % and Rumble-2-Flash
-  22.9 / 37.8 / 37.4 %. Voxtral Mini's
+  Voxtral Mini reads 22.1 / 36.9 / 40.0 % and Granite Speech 22.5 / 39.1 / 38.1 %. Voxtral Mini's
   SPRING R2 score includes three recordings that ran to its 500-token cap repeating one word: they hold 663
   of its 8,143 word errors there (36.8 % without them).
 - On Kathbath the order flips back: Conformer Large (9.3 / 8.8 %) and Whisper Medium (9.7 / 9.9 %) lead.
@@ -309,7 +282,6 @@ recordings whose references write numbers as digits.
 | Qwen3-ASR 1.7B bn-BD ‡ | `ehzawad/Qwen3-ASR-1.7B-bn-BD` | vLLM | 11.86% [10.88–12.87] | 2.78% | 656 | 2,038M |
 | Voxtral Mini bn-BD ‡ | `ehzawad/Voxtral-Mini-3B-2507-bn-BD` | vLLM | 12.08% [11.05–13.11] | 2.83% | 438 | 4,676M |
 | Whisper turbo bn-BD ‡ | `ehzawad/whisper-large-v3-turbo-bn-BD` | vLLM | 12.39% [11.25–13.62] | 3.19% | 700 | 808.9M |
-| Rumble-2-Flash bn-BD ‡ (retired; superseded by Rumble-2-Flash bn) | retired, removed from the Hub | vLLM | 12.73% [11.75–13.74] | 2.94% | — | 415.0M |
 | Rumble-2-Flash bn ‡ | [`ehzawad/Rumble-2-Flash-bn`](https://huggingface.co/ehzawad/Rumble-2-Flash-bn) | vLLM | 12.80% [11.75–13.86] | 2.93% | 66 (A100-80GB) | 423.4M |
 | FastConformer hybrid bn-BD ‡ | `ehzawad/fastconformer-hybrid-rnnt-ctc-large-bn-BD` | NeMo, RNN-T | 12.83% [11.84–13.86] | 2.98% | 102 | 114.7M |
 | Granite Speech 5.0 2B bn-BD ‡ | `ehzawad/granite-speech-5.0-2b-bn-BD` | vLLM | 13.49% [12.46–14.55] | 3.24% | 961 | 2,313M |
@@ -320,13 +292,12 @@ recordings whose references write numbers as digits.
 | Wav2Vec2 | `SayedShaun/bangla-wave2vec2-unigram` | PyTorch, CTC | 18.25% [17.08–19.43] | 4.08% | 56 | 315.5M |
 
 Greedy decoding, batch 1, no external language model (Whistle bn-BD on CPU: its engine's own decoding).
-No clip failed and no hypothesis came back empty for any model. The recommended decodings of Rumble-2-Flash bn-BD
-and Rumble-2-Flash bn return the same transcripts on this split as plain greedy, so each has one row here.
+No clip failed and no hypothesis came back empty for any model. The recommended decoding of Rumble-2-Flash bn
+returns the same transcripts on this split as plain greedy, so it has one row here.
 `ms/clip` is the mean single-clip latency over the 920 test recordings on the A100 (the Colab A100-SXM4-40GB;
 Granite Speech bn-BD on another A100-SXM4-40GB card; Whistle bn-BD on an
 A100-SXM4-80GB, plus its CPU row; Hima-ASR and Indic-Transcribe-core on an RTX A6000, a slower card, so their cells are not comparable with the A100 rows; see [Indic-Transcribe-core and Hima-ASR](#indic-transcribe-core-and-hima-asr);
-Rumble-2-Flash bn on an A100-SXM4-80GB, the same chip with more memory, in a separate timing run). Rumble-2-Flash bn-BD's
-timing on an A100-SXM4-40GB is being measured with the same harness; its cells read "—" until that run is in:
+Rumble-2-Flash bn on an A100-SXM4-80GB, the same chip with more memory, in a separate timing run):
 
 | Model | mean ms/clip | median | p95 |
 |---|---:|---:|---:|
@@ -343,13 +314,12 @@ timing on an A100-SXM4-40GB is being measured with the same harness; its cells r
 | Hima-ASR, RTX A6000, transformers | 809 | 760 | 1,294 |
 | Indic-Transcribe-core, RTX A6000, transformers | 871 | 827 | 1,385 |
 | Granite Speech 5.0 2B bn-BD ‡ | 961 | 911 | 1,485 |
-| Rumble-2-Flash bn-BD ‡ (retired; superseded by Rumble-2-Flash bn) | — | — | — |
 | Whistle bn-BD ‡ (55M), CPU engine, one core | 578 | 530 | 1,012 |
 
 These numbers time the configured pipelines, not the models in isolation:
 
 - vLLM 0.31 (torch 2.13, CUDA graphs) for Voxtral Mini, Whisper Medium, Whisper turbo, Qwen3-ASR,
-  Granite Speech and Rumble-2-Flash; NeMo 2.7.3 or PyTorch (torch 2.11) for the rest, except Hima-ASR and
+  Granite Speech and Rumble-2-Flash bn; NeMo 2.7.3 or PyTorch (torch 2.11) for the rest, except Hima-ASR and
   Indic-Transcribe-core: Hugging Face transformers 5.23 (torch 2.11), their documented runtime. Whistle bn-BD on the
   A100: JAX 0.12 with XLA, see [On-device model: Whistle bn-BD](#on-device-model-whistle-bn-bd).
 - The CTC and RNN-T models emit a whole piece in one pass; the others generate text token by token, so
@@ -360,22 +330,15 @@ These numbers time the configured pipelines, not the models in isolation:
 **Test split only.** The 402 FLEURS validation recordings are excluded for every model.
 
 Voxtral Mini bn-BD ‡ on this split is not separable from Canary (+0.50 [−0.15, +1.16]), Qwen3-ASR
-(+0.22 [−0.39, +0.83]), Whisper turbo (−0.31 [−1.13, +0.45]) or Rumble-2-Flash (−0.65 [−1.29, +0.01]); it is
-higher than Conformer Large (+1.25 [+0.48, +2.01]) and lower than the hybrid FastConformer
+(+0.22 [−0.39, +0.83]) or Whisper turbo (−0.31 [−1.13, +0.45]); it is higher than Conformer Large
+(+1.25 [+0.48, +2.01]) and lower than Rumble-2-Flash bn (−0.72 [−1.44, −0.01]), the hybrid FastConformer
 (−0.75 [−1.41, −0.09]), Granite Speech (−1.41 [−2.16, −0.68]), Whisper Medium (−1.82 [−2.57, −1.07]) and
 Wav2Vec2.
 
 Granite Speech bn-BD ‡ on this split is not separable from Whisper Medium (−0.41 [−1.14, +0.31]), and higher
 than the private fine-tunes other than Whistle, from the hybrid FastConformer (+0.66 [+0.01, +1.29]) and
-Rumble-2-Flash (+0.76 [+0.09, +1.43]) to Canary (+1.91 [+1.29, +2.55]), and than Conformer Large
+Rumble-2-Flash bn (+0.69 [+0.03, +1.35]) to Canary (+1.91 [+1.29, +2.55]), and than Conformer Large
 (+2.66 [+1.92, +3.40]).
-
-Rumble-2-Flash bn-BD ‡ on this split (the same transcripts under both decodings) is not separable from the
-hybrid FastConformer (−0.10 [−0.68, +0.48]), Whisper turbo (+0.34 [−0.48, +1.10]) or Voxtral Mini
-(+0.65 [−0.01, +1.29]); it is lower than Granite Speech (−0.76 [−1.43, −0.08]), Whisper Medium
-(−1.16 [−1.85, −0.45]), Wav2Vec2 and both Whistle rows, and
-higher than Qwen3-ASR (+0.88 [+0.27, +1.47]), Canary (+1.15 [+0.58, +1.71]) and Conformer Large
-(+1.90 [+1.21, +2.58]).
 
 ## Paired comparisons
 
@@ -414,25 +377,6 @@ comparisons). Every pair is in `paired` in `outputs_clean/summary_clean.json`.
 | BanSpeech | 22.91% | Indic-Transcribe-core (Bodhan AI) 16.47% | +6.44 [+5.34, +7.54], higher |
 | Common Voice 17 test | 10.99% | Conformer Large (hishab) 7.35% | +3.65 [+2.90, +4.40], higher |
 | Ben-10 validation (dialects) | 69.39% | FastConformer hybrid bn-BD ‡ 60.91% | +8.48 [+7.12, +9.98], higher |
-
-**Rumble-2-Flash bn-BD ‡ (retired; superseded by Rumble-2-Flash bn):**
-
-| Set | Rumble-2-Flash | Best other model | Rumble-2-Flash minus it, WER points (95% CI) |
-|---|---:|---|---|
-| FLEURS test | 12.73% | Indic-Transcribe-core (Bodhan AI) 10.81% | +1.92 [+1.23, +2.62], higher |
-| Vaani test | 22.85% | Rumble-2-Flash bn ‡ (plain greedy) 18.89% | +3.97 [+3.02, +4.93], higher |
-| SPRING-INX R1 eval | 37.82% | Indic-Transcribe-core (Bodhan AI) 33.40% | +4.42 [+3.84, +5.03], higher |
-| SPRING-INX R2 eval | 37.37% | Indic-Transcribe-core (Bodhan AI) 32.87% | +4.50 [+3.98, +5.04], higher |
-| Kathbath (known spk) | 11.82% | Conformer Large (hishab) 9.33% | +2.48 [+1.80, +3.18], higher |
-| Kathbath (unknown spk) | 11.43% | Conformer Large (hishab) 8.79% | +2.64 [+1.96, +3.32], higher |
-| IndicVoices conversational | 13.28% | Indic-Transcribe-core (Bodhan AI) 10.80% | +2.48 [+1.86, +3.10], higher |
-| SUBAK.KO test | 7.21% | Voxtral Mini bn-BD ‡ 5.42% | +1.79 [+1.34, +2.28], higher |
-| BanSpeech | 20.66% | Indic-Transcribe-core (Bodhan AI) 16.47% | +4.19 [+3.17, +5.21], higher |
-| Common Voice 17 test | 11.14% | Conformer Large (hishab) 7.35% | +3.79 [+3.01, +4.54], higher |
-| Ben-10 validation (dialects) | 81.90% | FastConformer hybrid bn-BD ‡ 60.91% | +20.99 [+13.70, +28.98], higher |
-
-With its recommended decoding (every pair in `summary_clean.json`), Rumble-2-Flash is still higher than the best
-other model on every set; on Ben-10 the gap narrows to +2.99 [+2.20, +3.82] points.
 
 **Rumble-2-Flash bn ‡:**
 
@@ -525,63 +469,22 @@ Runs: `outputs_compare3/a100/` and `outputs_compare3/b200/`, in the layout of `o
 95 % interval, CER, mean/median/p95 ms per clip and cap hits, the averages, the token counts and fits, and
 how many transcripts match across the two GPUs.
 
-## Rumble-2-Flash bn-BD: plain and recommended decoding
-
-Rumble-2-Flash bn-BD ‡ (retired; superseded by Rumble-2-Flash bn; its repository has been removed from the Hub) was decoded on 21 Nov 2026 on an A100-SXM4-80GB with the
-harness's `rumble_vllm` backend (vLLM 0.31, greedy, batch 1). It has two rows in the tables above, from the
-same accuracy run and the same audio pieces:
-
-- **plain greedy**, the harness protocol every other autoregressive model runs under (at most 500 new tokens
-  per piece);
-- **recommended decoding**, the decoding guard its model card prescribes: a cap on the new tokens of each piece
-  set by the piece's length, and a collapse of any 1-4 word sequence repeated 4 or more times in a row (exact
-  rule under [How the comparison was run](#how-the-comparison-was-run)).
-
-WER on the cleaned subsets, and the clips with a piece stopped by the cap (500 tokens for plain greedy, the
-length-based cap for the recommended decoding):
-
-| Set | Plain greedy | Recommended decoding | Clips at the cap, plain / recommended |
-|---|---:|---:|---:|
-| FLEURS test | 12.73% | 12.73% | 0 / 0 |
-| SUBAK.KO test | 7.21% | 7.13% | 0 / 0 |
-| BanSpeech | 20.66% | 20.73% | 0 / 0 |
-| Common Voice 17 test | 11.14% | 11.14% | 0 / 0 |
-| Ben-10 validation (dialects) | 81.90% | 63.89% | 22 / 40 |
-| Vaani test | 22.85% | 22.85% | 0 / 0 |
-| SPRING-INX R1 eval | 37.82% | 37.86% | 0 / 0 |
-| SPRING-INX R2 eval | 37.37% | 37.37% | 0 / 0 |
-| Kathbath (known spk) | 11.82% | 11.82% | 0 / 0 |
-| Kathbath (unknown spk) | 11.43% | 11.43% | 0 / 0 |
-| IndicVoices conversational | 13.28% | 13.38% | 0 / 0 |
-| **Average, 11 sets** | **24.38%** | **22.76%** | 22 / 40 in all |
-
-- **Ten of the eleven sets** read within 0.1 points under the two decodings: no piece reaches either cap, and
-  the collapse changes 15 of their 9,291 transcripts. It removes a short loop (SUBAK.KO 7.21 % → 7.13 %) but
-  also shortens a few repetitions that the references contain too (IndicVoices 13.28 % → 13.38 %).
-- **Ben-10** is where plain greedy breaks down: 22 recordings run to the 500-token cap, 20 of them repeating a
-  word or phrase, and it reads 81.90 % (64.6 % without those 22). The recommended decoding cuts the loops
-  (its tighter cap stops 40 clips, and the collapse keeps one copy of each repeat) and reads 63.89 %, 2.99
-  points above the hybrid FastConformer's 60.91 %.
-- **Speed.** Its time per clip on an A100-SXM4-40GB, the card model most other rows ran on, is being measured
-  with the same harness; the speed cells read "—" until that run is in. The accuracy run's per-clip times are
-  not a speed measurement and are left out.
-
 ## Rumble-2-Flash bn: plain and recommended decoding
 
 [`ehzawad/Rumble-2-Flash-bn`](https://huggingface.co/ehzawad/Rumble-2-Flash-bn) ‡ (public, gated) was decoded on 26 Nov 2026 with the harness's `rumble_vllm` backend
-(the same prompt, greedy decoding and text clean-up as Rumble-2-Flash bn-BD) and audio path, at batch 1, on a B200
+(the model's recommended prompt, greedy; see [How the comparison was run](#how-the-comparison-was-run)) and audio path, at batch 1, on a B200
 with vLLM 0.34 rather than the A100 and vLLM 0.31 of the other vLLM rows. The B200 card was shared with other work,
 so the run gives accuracy only: its per-clip times are not a speed measurement and are left out (null). Its timing
 comes from a separate run of `bench_run.py` (the same backend, weights and plain greedy decoding, vLLM 0.31, batch 1)
 alone on an A100-SXM4-80GB: 66 ms per FLEURS test clip (median 63, p95 95). That run scores the same 12.80 % on the
 cleaned FLEURS test split (890 of 920 test transcripts identical); its outputs are in
-[`outputs_fleurs/_rumble_bn_v2_a100_timing/`](outputs_fleurs/_rumble_bn_v2_a100_timing/). Like
-Rumble-2-Flash bn-BD it has two rows from one accuracy run and the same audio pieces:
+[`outputs_fleurs/_rumble_bn_v2_a100_timing/`](outputs_fleurs/_rumble_bn_v2_a100_timing/). It has two
+rows from one accuracy run and the same audio pieces:
 
 - **plain greedy**, the harness protocol (at most 500 new tokens per piece);
-- **recommended decoding**: at most ⌈5.252 + 6.597825 × s⌉ new tokens for a piece of s seconds (the duration rule of
-  Rumble-2-Flash bn-BD's guard, for this model's tokenizer), then the same `collapse_repeats` of any 1-4 word sequence
-  repeated 4 or more times in a row; pieces joined with a space.
+- **recommended decoding**, the decoding guard its model card prescribes: at most ⌈5.252 + 6.597825 × s⌉ new tokens
+  for a piece of s seconds, then the card's `collapse_repeats` of any 1-4 word sequence repeated 4 or more times in a
+  row; pieces joined with a space.
 
 WER on the cleaned subsets, and the clips with a piece stopped by the cap:
 
@@ -602,23 +505,6 @@ WER on the cleaned subsets, and the clips with a piece stopped by the cap:
 
 - Nine of the eleven sets read within 0.1 points under the two decodings. On Ben-10, plain greedy runs
   10 recordings to the 500-token cap and reads 67.37 %; the recommended decoding reads 60.69 %.
-- Against Rumble-2-Flash bn-BD, recommended decoding on both (paired, same recordings, 95 % reference-clustered
-  bootstrap; every pair is in `summary_clean.json`):
-
-| Set | Rumble-2-Flash bn-BD, recommended | Rumble-2-Flash bn, recommended | bn minus bn-BD, WER points (95% CI) |
-|---|---:|---:|---|
-| FLEURS test | 12.73% | 12.80% | +0.07 [−0.52, +0.67] |
-| SUBAK.KO test | 7.13% | 15.64% | +8.51 [+7.78, +9.24] |
-| BanSpeech | 20.73% | 22.14% | +1.42 [+0.31, +2.50] |
-| Common Voice 17 test | 11.14% | 10.51% | −0.62 [−1.16, −0.09] |
-| Ben-10 validation (dialects) | 63.89% | 60.69% | −3.21 [−4.06, −2.30] |
-| Vaani test | 22.85% | 18.89% | −3.97 [−4.93, −3.01] |
-| SPRING-INX R1 eval | 37.86% | 37.75% | −0.10 [−0.62, +0.40] |
-| SPRING-INX R2 eval | 37.37% | 37.21% | −0.16 [−0.66, +0.33] |
-| Kathbath (known spk) | 11.82% | 11.97% | +0.15 [−0.39, +0.70] |
-| Kathbath (unknown spk) | 11.43% | 11.36% | −0.06 [−0.59, +0.47] |
-| IndicVoices conversational | 13.38% | 13.94% | +0.56 [−0.01, +1.12] |
-| **Average, 11 sets** | **22.76%** | **22.99%** | +0.24 |
 
 ## Indic-Transcribe-core and Hima-ASR
 
@@ -706,17 +592,11 @@ checkpoint), deployed as a 4-bit `.cact` archive
   Whistle bn-BD is the exception (an A100-SXM4-80GB and a CPU, 21-22 Oct 2026); its runs
   come from the private bn-whistle repository and were imported with the same checks. Granite Speech bn-BD
   was added on 23 Oct 2026 through `run_all.sh` and the same harness, alone on another A100-SXM4-40GB, in the
-  environment of the other vLLM decoders (vLLM 0.31, torch 2.13). Rumble-2-Flash bn-BD was added on 21 Nov
-  2026 with the harness's `rumble_vllm` backend and audio path (`run_all.sh`'s `rumble_bn` entry reproduces
-  the plain row), alone on an A100-SXM4-80GB, vLLM 0.31 and torch 2.13. Its two rows come from one accuracy
-  run, through a runner that imports that backend and the audio path unchanged and changes only the per-piece
-  token limit for the recommended-decoding row; that run's per-clip times are not a speed measurement and are
-  left out (null). Its weights were read from a local folder whose files are byte-identical to the pinned
-  revision (SHA-256 of the weights in its `run_meta.json`).
+  environment of the other vLLM decoders (vLLM 0.31, torch 2.13).
 - Rumble-2-Flash bn was added on 27 Nov 2026 with the harness's `rumble_vllm` backend and audio path, on a B200
   with vLLM 0.34 (shared card, accuracy only). Its plain row is the backend's protocol decode; its recommended-decoding
-  row comes from the same runner as Rumble-2-Flash bn-BD's, which changes only the per-piece token limit, with the
-  collapse applied afterwards. Its runs read local copies of the audio, each checked against the manifests' SHA-256,
+  row comes from a runner that imports that backend and the audio path unchanged and changes only the per-piece
+  token limit, with the collapse applied afterwards. Its runs read local copies of the audio, each checked against the manifests' SHA-256,
   and record the same piece counts and forced cuts.
 - Indic-Transcribe-core and Hima-ASR were added on 27 Nov 2026 with `bench_run.py`'s `indic` and `hima` backends
   (Hugging Face transformers 5.23, the runtime their cards document) and the same audio path, on one RTX A6000 per run.
@@ -728,7 +608,7 @@ checkpoint), deployed as a 4-bit `.cact` archive
   Granite Speech read local copies of the audio, checked against the manifests' SHA-256; 26 Kathbath
   recordings (18 known-speaker, 8 unknown-speaker) could not be rebuilt bit-exactly from the source archive
   (same duration, different PCM samples), so it decoded those local conversions; its two Kathbath
-  `run_meta.json` files list them. Rumble-2-Flash also read local copies, each checked against the
+  `run_meta.json` files list them. Rumble-2-Flash bn also read local copies, each checked against the
   manifests' SHA-256 before decoding, and its runs record the same piece counts and forced cuts.
 - **One scorer.** `bench_score.norm` strips punctuation to word boundaries and applies Unicode NFC before
   WER/CER. NFC is not cosmetic: Bengali writes য়, ড় and ঢ় either precomposed or as base + nukta.
@@ -757,21 +637,17 @@ checkpoint), deployed as a 4-bit `.cact` archive
     new tokens per second of audio plus 16 per piece, a cap chosen on the FLEURS validation split to bound
     greedy repetition loops (references there run at up to 20 tokens per second). On those 402 recordings
     this runner and Hugging Face transformers both read 15.78 % WER.
-  - Rumble-2-Flash bn-BD: the model's recommended prompt, the controls `<nodigits><nofiller><verbatim>` in
-    the system turn and the forced prefix `language Bengali<asr_text>` after the assistant header (vLLM's
-    endpoint prompt for this architecture leaves the language unset and has no controls); at most 500 new
-    tokens per piece (the plain row). Against Hugging Face transformers on the first 50 FLEURS test clips, 48
-    transcripts were identical.
-  - Rumble-2-Flash bn: the same prompt and post-processing as Rumble-2-Flash bn-BD; its recommended decoding
-    caps a piece of s seconds at ⌈5.252 + 6.597825 × s⌉ new tokens, then applies the same collapse.
-  - Rumble-2-Flash bn-BD, recommended decoding (its second row): the decoding guard its model card
-    prescribes, a model-specific length cap like Granite Speech's plus a repeat collapse. At most
-    ⌈5.51 + 6.9219375 × s⌉ new tokens for a piece of s seconds; then, in each piece's text, any sequence of 1 to
-    4 words repeated 4 or more times in a row is kept once (the card's `collapse_repeats`), and the pieces are
-    joined with a space. It changes 82 of the 10,291 scored transcripts (67 of
-    them on Ben-10) and no FLEURS test transcript. No other model gets the collapse, though it would also
-    shorten their runaway outputs (Voxtral Mini's on SPRING R2 and Ben-10, for example). Its
-    `predictions.json` keeps each piece's raw text and finish reason, so the collapse can be re-applied.
+  - Rumble-2-Flash bn: the model's recommended prompt, the controls `<nodigits><nofiller><verbatim>` in the
+    system turn and the forced prefix `language Bengali<asr_text>` after the assistant header (vLLM's endpoint
+    prompt for this architecture leaves the language unset and has no controls); at most 500 new tokens per piece
+    (the plain row).
+  - Rumble-2-Flash bn, recommended decoding (its second row): the decoding guard its model card prescribes, a
+    model-specific length cap like Granite Speech's plus a repeat collapse. At most ⌈5.252 + 6.597825 × s⌉ new
+    tokens for a piece of s seconds; then, in each piece's text, any sequence of 1 to 4 words repeated 4 or more
+    times in a row is kept once (the card's `collapse_repeats`), and the pieces are joined with a space. No other
+    model gets the collapse, though it would also shorten their runaway outputs (Voxtral Mini's on SPRING R2 and
+    Ben-10, for example). Its `predictions.json` keeps each piece's raw text and finish reason, so the collapse
+    can be re-applied.
 - **Canary** runs in NeMo as Bengali-to-Bengali transcription without the punctuation flag (`pnc="no"`),
   beam size 1; the **hybrid FastConformer** with its default RNN-T decoder (greedy).
 - **Timing.** One warm-up clip is discarded. Each clip is then timed between CUDA synchronisations, with
@@ -785,9 +661,7 @@ checkpoint), deployed as a 4-bit `.cact` archive
   `ehzawad/canary-1b-v2-bn-BD` and `ehzawad/fastconformer-hybrid-rnnt-ctc-large-bn-BD` were later squashed to
   one commit, so their pins name the squashed revisions. Each `.nemo` there holds the same members, byte for
   byte, as at the revision recorded in the runs' `run_meta.json` files. `ehzawad/Rumble-2-Flash-bn` is
-  pinned at its current revision, whose weights have the SHA-256 recorded in its runs' `run_meta.json` files. The
-  retired Rumble-2-Flash bn-BD keeps the revision and SHA-256 of its last decode for the record; its repository has been
-  removed from the Hub.
+  pinned at its current revision, whose weights have the SHA-256 recorded in its runs' `run_meta.json` files.
 - **Intervals** are 95 % bootstraps over distinct references, because several speakers may read the same
   sentence. That matters on FLEURS (349 distinct sentences over 920 recordings). In the 1,000-utterance
   subsets the references are nearly all distinct, except IndicVoices conversational (871), whose short
@@ -799,14 +673,14 @@ checkpoint), deployed as a 4-bit `.cact` archive
   and BanSpeech are largely spontaneous. There is no telephony and no long-form recording.
 - Seven of the eleven sets are Indian Bengali. SUBAK.KO, BanSpeech and Ben-10 are Bangladeshi; Common
   Voice records no speaker region. Ben-10 is its validation split, as its test split is private.
-- Speed is per-clip latency at batch 1 on one GPU model (Whistle bn-BD: an A100 80 GB card, the same chip with
-  more memory; the two-model comparison adds one B200; Hima-ASR and Indic-Transcribe-core: an RTX A6000), from one pass per model and set. Rumble-2-Flash bn-BD's
-  timing on an A100-SXM4-40GB is still being measured (Rumble-2-Flash bn's ran on an A100-SXM4-80GB).
+- Speed is per-clip latency at batch 1 on one GPU model (Whistle bn-BD and Rumble-2-Flash bn: an A100 80 GB card,
+  the same chip with more memory; the two-model comparison adds one B200; Hima-ASR and Indic-Transcribe-core: an
+  RTX A6000), from one pass per model and set.
   Throughput under load, batched decoding and CPU inference (except Whistle bn-BD's CPU row) are not
   measured.
 - Cell intervals on the 1,000-utterance subsets run from about ±0.7 points (Kathbath) to ±1.5 points
   (Vaani, SPRING, IndicVoices). A few cells are wider where a handful of runaway outputs carry many errors
-  (Voxtral Mini's SPRING R2 and Ben-10, Canary's Ben-10, Qwen3-ASR's SUBAK.KO, Rumble-2-Flash bn-BD's and Rumble-2-Flash bn's
+  (Voxtral Mini's SPRING R2 and Ben-10, Canary's Ben-10, Qwen3-ASR's SUBAK.KO, Rumble-2-Flash bn's
   Ben-10 under plain greedy decoding, greedy Whistle's SUBAK.KO, BanSpeech, Common Voice and SPRING).
   Differences inside an interval are not differences.
 - Training provenance is only as good as the model cards; a **U** flag means it could not be established
@@ -846,7 +720,8 @@ rebuild can be verified.
 ## Files
 
 ```
-asr_benchmark.pdf        the report (full sets, without Granite Speech; page 4: the two-model comparison)
+asr_benchmark.pdf        the report (full sets, without Granite Speech, Hima-ASR and Indic-Transcribe-core;
+                         page 4: the two-model comparison)
 asr_core.py              the single audio path shared by every runner and bench_server.py
 backends.py              model loading for NeMo, wav2vec2 CTC and Whisper seq2seq
 bench_run.py             one model over the FLEURS set, batch 1, timed; backends for NeMo, Canary, wav2vec2,
@@ -910,8 +785,6 @@ Not included: model checkpoints, the built evaluation sets, and the virtualenvs.
     (NVIDIA, CC-BY-4.0).
   - `ehzawad/whistle-bn-BD`, from `Cactus-Compute/whistle` (Cactus Compute, Apache-2.0).
   - `ehzawad/granite-speech-5.0-2b-bn-BD`, from `ibm-granite/granite-speech-5.0-2b` (IBM, Apache-2.0).
-  - Rumble-2-Flash bn-BD (retired; superseded by Rumble-2-Flash bn; its repository has been removed from the Hub; 415.0M parameters), from
-    `Reson8/Rumble-2-Flash` (Reson8, Apache-2.0; Qwen3-ASR architecture).
   - [`ehzawad/Rumble-2-Flash-bn`](https://huggingface.co/ehzawad/Rumble-2-Flash-bn) (public, gated; 423.4M parameters), from `Reson8/Rumble-2-Flash` (Reson8, Apache-2.0;
     Qwen3-ASR architecture), under the ehzawad Research-Only Non-Commercial Model License 1.0.
 

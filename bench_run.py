@@ -240,7 +240,7 @@ class GraniteSpeechVLLMBackend:
 
 
 class RumbleVLLMBackend:
-    """Rumble-2-Flash bn-BD (qwen3_asr architecture) under vLLM, one request per staged piece. The prompt is the
+    """Rumble-2-Flash bn (qwen3_asr architecture) under vLLM, one request per staged piece. The prompt is the
     model's recommended one: the controls <nodigits><nofiller><verbatim> in the system turn, the audio in the user
     turn, and the forced prefix 'language Bengali<asr_text>' after the assistant header, so the generation is the
     transcript (vLLM's endpoint prompt for this architecture leaves the language unset and has no controls). If the
