@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Every model (three public, six private ehzawad bn-BD fine-tunes) on FLEURS (1,322 clips) and the ten
+# Every model (three public ones from other publishers, six gated ehzawad bn-BD fine-tunes) on FLEURS (1,322 clips) and the ten
 # 1,000-utterance subsets: greedy,
 # batch 1, one model resident at a time, the harness unchanged (bench_run.py for FLEURS,
 # bench_run_set.py for the subsets), checkpoints at the revisions in
@@ -19,8 +19,8 @@
 # sets (subakko_test, banspeech, cv17_bn_test, ben10_valid) come from build_multiset_bd.py. The committed
 # multiset/<set>/eval_manifest.json files carry the paths of the machine that built them;
 # MULTISET_ASSETS/<set>/$LOCAL_MANIFEST must list the same rows with local paths, and
-# bench_run_set.py re-checks every file's SHA-256 before decoding. Voxtral Mini bn-BD is private
-# (ehzawad/Voxtral-Mini-3B-2507-bn-BD); without VOXTRAL_MINI it is skipped.
+# bench_run_set.py re-checks every file's SHA-256 before decoding. Voxtral Mini bn-BD
+# (ehzawad/Voxtral-Mini-3B-2507-bn-BD, gated) is read from a local snapshot; without VOXTRAL_MINI it is skipped.
 set -u
 cd "$(dirname "$0")"
 H=$(pwd)
@@ -70,7 +70,7 @@ for label in $MODELS; do
       py=${BENCH_PY_VLLM:?set BENCH_PY_VLLM for voxtral_mini_bn}
       export PATH="$(dirname "$py"):$PATH"   # vLLM compiles CUDA graphs with ninja from that environment
       args=(voxtral_vllm "$VOXTRAL_MINI" --revision "$(rev ehzawad/Voxtral-Mini-3B-2507-bn-BD)") ;;
-    # the other private bn-BD fine-tunes (ehzawad/*-bn-BD; a Hugging Face token with access is required)
+    # the other ehzawad bn-BD fine-tunes (ehzawad/*-bn-BD, gated; a Hugging Face token from an account that has accepted their terms is required)
     fastconformer_hybrid_bn)
       args=(nemo "$(nemo_path ehzawad/fastconformer-hybrid-rnnt-ctc-large-bn-BD fastconformer-hybrid-rnnt-ctc-large-bn-BD.nemo)") ;;
     canary_1b_v2_bn)        args=(canary "$(nemo_path ehzawad/canary-1b-v2-bn-BD canary-1b-v2-bn-BD.nemo)") ;;

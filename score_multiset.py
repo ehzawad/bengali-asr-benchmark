@@ -4,7 +4,7 @@ batch-1 decodes by bench_run_set.py), with the benchmark's own scorer (bench_sco
 punctuation to word boundaries, NFC) and two 95% bootstraps (utterance; distinct-reference
 clusters). SPRING sets also get a "no Latin-script reference characters" diagnostic for every
 model, and any set with digit characters in its references a "no digit references" one.
-Voxtral Mini bn-BD (voxtral_mini_bn, a private fine-tune decoded through vLLM by the same harness)
+Voxtral Mini bn-BD (voxtral_mini_bn, an ehzawad fine-tune decoded through vLLM by the same harness)
 is also compared pairwise with every other model on each set: WER/CER differences with a 95%
 bootstrap over distinct-reference clusters (10,000 draws, seed 20260903), the method of
 clean_split_table.py. Writes outputs_multiset/summary_multiset.json and prints the table.
@@ -24,9 +24,9 @@ OUT = A / "outputs_multiset"
 SETS = ["vaani_test", "spring_r1_test", "spring_r2_test", "kathbath_test_known", "kathbath_test_unknown", "indicvoices_conv",
         "subakko_test", "banspeech", "cv17_bn_test", "ben10_valid"]   # the last four: build_multiset_bd.py
 PUBLIC = ["hishab_conformer_large", "whisper_medium", "wav2vec2", "indic_transcribe_core", "hima_asr"]
-PRIVATE = ["voxtral_mini_bn", "fastconformer_hybrid_bn", "canary_1b_v2_bn", "qwen3_asr_bn", "whisper_turbo_bn", "whistle_bn_bd", "whistle_bn_bd_a100",
+OWN = ["voxtral_mini_bn", "fastconformer_hybrid_bn", "canary_1b_v2_bn", "qwen3_asr_bn", "whisper_turbo_bn", "whistle_bn_bd", "whistle_bn_bd_a100",
            "granite_speech_bn", "rumble_bn_v2", "rumble_bn_v2_rec"]
-MODELS = PUBLIC + PRIVATE      # the five public checkpoints and the private ehzawad bn-BD fine-tunes
+MODELS = PUBLIC + OWN      # the five public checkpoints from other publishers and the ehzawad fine-tunes (gated)
 NEW = "voxtral_mini_bn"
 PUBLISHED = [m for m in MODELS if m != NEW]   # Voxtral Mini is paired with every other model
 LATIN = re.compile(r"[A-Za-z]")

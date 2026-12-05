@@ -35,14 +35,14 @@ MINI_TINT, BEST_TINT = "#fdebe2", "#fff1c7"
 # One fixed colour per model (Voxtral Mini first), in an order that passes the categorical palette checks
 # (adjacent colour-blind and normal-vision separation on the light page); the ninth is a neutral grey.
 ALL_MODELS = [
-    (MINI, "Voxtral Mini bn-BD", "#eb6834", "private"),
-    ("fastconformer_hybrid_bn", "FastConformer hybrid bn-BD", "#1baf7a", "private"),
-    ("canary_1b_v2_bn", "Canary 1B v2 bn-BD", "#eda100", "private"),
-    ("qwen3_asr_bn", "Qwen3-ASR 1.7B bn-BD", "#e87ba4", "private"),
-    ("whisper_turbo_bn", "Whisper turbo bn-BD", "#008300", "private"),
-    ("whistle_bn_bd_a100", "Whistle bn-BD (55M, A100)", "#9a5b13", "private"),
-    ("whistle_bn_bd", "Whistle bn-BD (55M, CPU)", "#9a5b13", "private"),
-    ("rumble_bn_v2", "Rumble-2-Flash bn", "#0a7fa0", "private"),   # passes the checks against its neighbours
+    (MINI, "Voxtral Mini bn-BD", "#eb6834", "own"),
+    ("fastconformer_hybrid_bn", "FastConformer hybrid bn-BD", "#1baf7a", "own"),
+    ("canary_1b_v2_bn", "Canary 1B v2 bn-BD", "#eda100", "own"),
+    ("qwen3_asr_bn", "Qwen3-ASR 1.7B bn-BD", "#e87ba4", "own"),
+    ("whisper_turbo_bn", "Whisper turbo bn-BD", "#008300", "own"),
+    ("whistle_bn_bd_a100", "Whistle bn-BD (55M, A100)", "#9a5b13", "own"),
+    ("whistle_bn_bd", "Whistle bn-BD (55M, CPU)", "#9a5b13", "own"),
+    ("rumble_bn_v2", "Rumble-2-Flash bn", "#0a7fa0", "own"),   # passes the checks against its neighbours
     ("hishab_conformer_large", "Conformer Large (hishab)", "#e34948", "public"),
     ("whisper_medium", "Whisper Medium", "#2a78d6", "public"),
     ("wav2vec2", "Wav2Vec2", "#8a8880", "public"),
@@ -143,10 +143,10 @@ def footer(fig, page, text=None):
 
 
 def legend(fig, y):
-    """Swatches and names, the private fine-tunes on one row and the public models on the next; entries are
+    """Swatches and names, the ehzawad fine-tunes on one row and the other public models on the next; entries are
     measured so they never overlap and wrap if a row is full."""
     renderer = fig.canvas.get_renderer()
-    for group, title in (("private", "ehzawad bn-BD fine-tunes (private)"), ("public", "Public models")):
+    for group, title in (("own", "ehzawad fine-tunes (public, gated)"), ("public", "Other public models")):
         fig.text(0.06, y, title, size=7.6, color=MUTED, weight="bold", va="center")
         x = 0.06
         y -= 0.018
@@ -233,7 +233,7 @@ def BD_NOTES(best):
     """Notes under the Bangladeshi page, read from the summaries."""
     led = [label for s, label, _ in BD_SETS if best[s] == MINI]
     sub_ = MS["models"][MINI]["subakko_test"]
-    assert all(GROUP[best[s]] in ("private", "public") for s, _, _ in BD_SETS)
+    assert all(GROUP[best[s]] in ("own", "public") for s, _, _ in BD_SETS)
     return [
         f"Voxtral Mini has the lowest word error rate on {andjoin(led)}." if led else
         "Voxtral Mini does not have the lowest word error rate on any of these sets.",
